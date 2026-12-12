@@ -26,9 +26,11 @@
 
 ## 获取、安装与回退
 
-首个公开版待发布。当前可按[本地重建说明](TECHNICAL.md#依赖与本地重建)生成 `blender-controls-0.1.0.zip`。
+**[下载 BlenderControls 0.1.0（Windows）](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip)** · [发布说明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) · [本地重建](TECHNICAL.md#依赖与本地重建)
 
-- **市场或 GitHub Release** 的 ZIP 根目录直接包含 `plugin.json`。发布后可从 AE 的「设置 → 插件 → 浏览」选择从文件安装，重启生效。上架后也可从[插件目录](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/)查找。
+GitHub 发布包 `blender-controls-0.1.0.zip` 的 SHA-256 为 `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106`。
+
+- **市场或 GitHub Release** 的 ZIP 根目录直接包含 `plugin.json`。在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，直接选中下载的 ZIP 并重启 AE。上架后也可从[插件目录](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/)查找。
 - **本机手动包** 内含 `blender-controls/` 目录。先关闭 AE，将已安装的旧版备份到 Plugins 目录外，再把手动包解压到 `%USERPROFILE%\AssetEditor\Plugins\`。最终应为 `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`，与 `Editors.BlenderControls.dll` 同级。
 - 在「设置 → 插件 → 已安装」确认 **BlenderControls 0.1.0** 和 Kitbash 已启用。不要同时加载旧测试版 `ae-blender-controls`。新 ID 使用独立设置，首次启动恢复三个开关的默认值。
 - 回退时关闭 AE，将当前插件目录移出 Plugins，再还原备份。仅需停用时，在「已安装」中关闭后重启 AE。

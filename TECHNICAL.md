@@ -95,4 +95,33 @@ dotnet restore BlenderControls.sln
 | 宿主 EXE SHA-256 | `D75AA3A1C1420B61915BBEA8A85C7011A55878062604252A5D997156FF6A0F96` |
 | 测试记录 | 本机 `.build/qa/final-source.trx`、`prebuilt.trx`、`load-check.log` 和 `previous-host-load.log` |
 
-新 ID 的实机复核、安装、GitHub 发布及市场登记均待执行。[接续入口](PROGRESS.md#接续入口)
+### GitHub Release v0.1.0
+
+2026-12-12 发布 [BlenderControls v0.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0)。[标签源码](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/commit/9669dd7754c6d6e210ad5ded64ae46809bc6e2d7)为 `9669dd7754c6d6e210ad5ded64ae46809bc6e2d7`，宿主子模块为 `a75b9511d7c9af00b74640695cb1a8b5098e490a`。[发布工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/48954319863)的 154 项测试全部通过，失败 0，跳过 0。包含 AE 项目引用的线上构建报告 1,105 条警告、0 错误。上文的零警告结果仅指本地插件和测试工程的严格编译。
+
+| 发布文件 | SHA-256 |
+| --- | --- |
+| [blender-controls-0.1.0.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip) | `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106` |
+| [plugin.json](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/plugin.json) | `f24d596fa4aa41ffeb8988a352e7ba2b727da1742fe7d5e83461f46de04b08d2` |
+| ZIP 中的 `Editors.BlenderControls.dll` | `06bc47b1c5821f7b8240de52cc007b7ee050ac4cd2d4c7e5df7d49461e39de7f` |
+
+正式包和本机手动包文件名相同。GitHub 版本在 ZIP 根目录放置 `plugin.json`、DLL、PDB 和 `.deps.json` 四个文件。手动包多一层 `blender-controls/`。安装 GitHub 版时可直接把 ZIP 交给 AE 的「从文件安装」。不要用手动包的校验值验证 GitHub 版。
+
+GitHub 资产摘要与下载结果一致，包内外清单逐字节相同。清单记录 `blender-controls`、`BlenderControls`、`0.1.0`、宿主 `0.79.0` 和依赖 `["kitbash"]`。DLL 的程序集版本为 `0.1.0.0`，产品版本为 `0.1.0+9669dd7754c6d6e210ad5ded64ae46809bc6e2d7`。用 AE 加载器离线回读下载版，Kitbash 开启时插件加载成功且无警告，禁用时联动停用，缺失时拒绝加载。视图菜单的设置与快捷键命令正常注册，三语各 129 个键。
+
+官方共享工作流的[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80216766)已通过 GitHub CLI 验证。核验时限定签发工作流、工作流提交、源标签、源提交和 GitHub 托管运行器。本机下载件和证明保留在 `packages/github/v0.1.0/`，加载记录在 `.build/qa/v0.1.0-release/load-check.log`。换设备后在新的空目录中运行下列命令。
+
+```powershell
+$repo = 'Szy-Cathay/TheAssetEditor-Plugin-BlenderControls'
+$zip = 'blender-controls-0.1.0.zip'
+gh release download v0.1.0 --repo $repo --pattern $zip --pattern plugin.json
+if ($LASTEXITCODE) { throw 'Download failed' }
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne '624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106') { throw 'ZIP hash mismatch' }
+gh attestation verify $zip --repo $repo `
+    --signer-workflow TheAssetEditorGroup/TheAssetEditor-Plugins/.github/workflows/build-plugin.yml `
+    --signer-digest b86c2cfc313e0678e97a37e512a30cb796136851 `
+    --source-ref refs/tags/v0.1.0 --source-digest 9669dd7754c6d6e210ad5ded64ae46809bc6e2d7 --deny-self-hosted-runners
+if ($LASTEXITCODE) { throw 'Provenance verification failed' }
+```
+
+用户实机验收对应原 ID 的 `0.1.0-test.6`。新 ID 的实机复核、安装和插件市场登记待执行。[接续入口](PROGRESS.md#接续入口)

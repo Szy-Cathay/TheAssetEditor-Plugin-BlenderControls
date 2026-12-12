@@ -25,9 +25,11 @@ Open **View → BlenderControls…** to change navigation, modeling and Alt mous
 
 ## Install and roll back
 
-The plugin is distributed as `blender-controls-0.1.0.zip`. The first public release is pending. The [local build guide](TECHNICAL.md#依赖与本地重建) covers the current package.
+**[Download BlenderControls 0.1.0 for Windows](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip)** · [Release notes](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) · [Build from source](TECHNICAL.md#依赖与本地重建)
 
-- For a GitHub release, use **Settings → Plugins → Browse → Install from file** and restart. After listing, the plugin can also be installed from [the AssetEditor plugin directory](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/).
+The SHA-256 of `blender-controls-0.1.0.zip` from GitHub is `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106`.
+
+- Select the downloaded ZIP in **Settings → Plugins → Browse → Install from file**, then restart AssetEditor. After listing, the plugin can also be installed from [the AssetEditor plugin directory](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/).
 - For a manual build, close AssetEditor. Back up any previous plugin outside the Plugins folder. Extract the ZIP containing the `blender-controls/` folder into `%USERPROFILE%\AssetEditor\Plugins\`. The final path must be `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`, alongside `Editors.BlenderControls.dll`.
 - Confirm **BlenderControls 0.1.0** and **Kitbash Tool** in **Settings → Plugins → Installed**. Do not load the earlier `ae-blender-controls` test build alongside this plugin. The new ID starts with its own settings.
 - To roll back, close the app, move the current folder out of Plugins and restore the backup. To disable only, switch off the plugin in **Installed** and restart.
