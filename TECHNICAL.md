@@ -1,0 +1,98 @@
+# BlenderControls 技术手册
+
+## 最终需求与实现
+
+`BlenderControls` 为 AssetEditor 的 Kitbash 编辑器提供 Blender 式导航和建模。仓库名是 `TheAssetEditor-Plugin-BlenderControls`，插件 ID 为 `blender-controls`，入口程序集为 `Editors.BlenderControls.dll`。插件列表和设置窗口使用 `BlenderControls`。菜单项为「BlenderControls…」和「Blender 快捷键…」，快捷键帮助和操作提示按 AE 语言显示。
+
+- 导航仅支持 Kitbash，默认开启。新视口采用 yaw 26°、pitch −24°。Ctrl + 中键上拉靠近、下拉远离，轻点轴球平滑切换视图。关闭导航时保留当前相机状态。
+- 建模默认开启。G、R、RR、S 执行模态变换。普通鼠标拖动不显示悬浮数字，键盘数值和表达式显示在顶部状态区域。支持约束轴、精调、吸附、确认和取消。
+- Tab 与 1/2/3 切换对象、点、独立边和面选择，空选区保留基础边线。编辑模式按 W 切换圈选，悬停显示半径，圈选与原生 Gizmo 互斥。支持 X-Ray 选取与高亮。建模开启时屏蔽 Kitbash 原生 Q/W/E/R 工具快捷键，工具栏仍可点击。
+- 右上角有紧凑控制条，快捷键窗口按组对齐键帽。设置窗口跟随 AE 主题，导航、建模和保留 Alt 三个开关默认开启，点击应用后对现有标签页生效。
+- 保留已知边界。未增加原生平面柄小方块和已旋转对象的局部轴非等比缩放。
+
+## 技术路线
+
+插件通过 AE 的文件夹插件加载器进入进程。`PluginInfo.Id`、生成的 `plugin.json.id`、导航和建模提供程序 ID 以及用户设置都使用 `blender-controls`。AE 以 ID 区分插件设置。本项目没有自动迁移或删除旧 `ae-blender-controls` 的设置。新旧版使用同名 DLL，请勿同时加载。
+
+导航提供程序按编辑器 ID 判断适用范围。建模提供程序接入 Kitbash 交互接口，由宿主管理选择状态、撤销和重做。变换预览与选择笔划进行期间屏蔽历史快捷键，结算后恢复。语种资源使用 `Plugins.blender-controls.` 前缀，宿主 `Directory.Build.props` 按文件名嵌入英、中、法 JSON。`Editors/Plugin.props` 生成清单并排除由宿主提供的程序集。
+
+[独立解决方案](BlenderControls.sln)仅含插件与测试项目。默认从子模块引用 AE 源码，构建参数向宿主的间接项目引用传递 Release 配置，避免解决方案外的项目退回 Debug。`AssetEditorBuiltInPlugin` 和 `CopyToDevPlugins` 均为 `false`。Release 直接输出到本仓库的 `DevPlugins/blender-controls/`，在官方工作流中只有一个清单。
+
+## 改动位置与行为
+
+| 入口 | 作用 |
+| --- | --- |
+| [工程](Editors.BlenderControls/Editors.BlenderControls.csproj) 和 [插件入口](Editors.BlenderControls/BlenderControlsPlugin.cs) | 声明 ID、名称、版本、`kitbash` 依赖，注册服务、菜单与设置 |
+| [导航](Editors.BlenderControls/Navigation/BlenderViewportNavigation.cs) 和 [过渡](Editors.BlenderControls/Navigation/BlenderViewTransition.cs) | 处理开场相机、捕获、平移、缩放、轴向过渡与聚焦 |
+| [交互](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.cs)、[选择](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.Selection.cs)、[覆盖绘制](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.Overlay.cs) | 模态输入、独立边、圈选与高亮 |
+| [变换](Editors.BlenderControls/Modeling/BlenderTransform.cs) 和 [输入](Editors.BlenderControls/Modeling/TransformNumericInput.cs) | 变换计算、数值字段和算术表达式 |
+| [控制条](Editors.BlenderControls/Modeling/BlenderViewportWidget.cs)、[设置](Editors.BlenderControls/Settings/BlenderControlsSettingsWindow.xaml)、[快捷键](Editors.BlenderControls/Settings/BlenderShortcutsWindow.xaml) | 视口选项、主题化窗口和帮助 |
+| [英文](Editors.BlenderControls/Language_En.json)、[中文](Editors.BlenderControls/Language_Cn.json)、[法文](Editors.BlenderControls/Language_Fr.json) | 各 129 个键。迁移时统一键前缀，仅改动 Name 和 Open 的文本 |
+| [测试](Test.BlenderControls/SettingsAndResourcesTests.cs) 和 [交互回归](Test.BlenderControls/KitbashInteractionTests.cs) | 校验新身份、两种提供程序、资源、实时设置及历史快捷键 |
+| [构建配置](Directory.Build.props)、[宿主核验](scripts/Get-BlenderControlsHost.ps1)、[开发启动](scripts/launch-dev-ae.ps1)、[本机打包](scripts/pack-plugin.ps1) | 核对宿主和插件版本、路径、依赖及包内文件 |
+
+独立迁移沿用原测试工程的 38 个输入。10 个文件有变动，包含构建属性、两个工程、入口常量、三份译文、两份脚本和一份测试。与 `0.1.0-test.6` 比对，导航、建模、设置实现和窗口 XAML 内容保持一致。
+
+## 依赖与本地重建
+
+### 宿主与本地输入
+
+- Windows、Git、能构建 `net10.0-windows` WPF 的 .NET SDK、NuGet 依赖和 MonoGame 内容工具。实机使用 D3D11。当前本地使用 SDK `11.0.100` 和 .NET 10 桌面运行时，官方工作流安装 .NET 10 SDK。PowerShell 脚本推荐使用 PowerShell 7。
+- [官方宿主](https://github.com/donkeyProgramming/TheAssetEditor/tree/a75b9511d7c9af00b74640695cb1a8b5098e490a)由 [.gitmodules](.gitmodules) 指向，完整提交为 `a75b9511d7c9af00b74640695cb1a8b5098e490a`。`AssetEditor/AssetEditor.csproj` 版本 `0.79.0`，启用内置 Kitbash。官方早期 `v0.79` 下载版缺少所需接口。
+- 从独立仓库根目录执行以下命令。先核对 `git submodule status` 的提交。初次构建从 NuGet 还原包。子模块自带 `GameWorld/ContentProject/.config/dotnet-tools.json`。
+
+```powershell
+git submodule update --init --depth 1
+git submodule status
+dotnet build TheAssetEditor/AssetEditor/AssetEditor.csproj -c Release
+dotnet restore BlenderControls.sln
+dotnet build BlenderControls.sln -c Release --no-restore
+dotnet test BlenderControls.sln -c Release --no-build
+.\scripts\launch-dev-ae.ps1 -ValidateOnly
+```
+
+也可执行 `.\run.cmd --build-only`。只读检查宿主和产物时 `-ValidateOnly` 不会创建 AE 进程。预编译模式用于隔离检查插件自身编译警告。它默认读取子模块 Release 输出，可用 `AssetEditorRoot` 和 `AssetEditorBinDir` 指向同一提交的外部预编译宿主。切换引用模式须重新还原，打包前回到源码引用模式。
+
+```powershell
+dotnet restore BlenderControls.sln -p:UsePrebuiltAssetEditor=true
+dotnet build BlenderControls.sln -c Release --no-restore --no-incremental -p:UsePrebuiltAssetEditor=true -warnaserror
+dotnet test BlenderControls.sln -c Release --no-build -p:UsePrebuiltAssetEditor=true
+dotnet restore BlenderControls.sln
+```
+
+### 开发启动与手动包
+
+关闭已运行的 AE 后，执行 `.\run.cmd`，或在构建后使用 `.\scripts\launch-dev-ae.ps1`。仅本次 AE 子进程接收 `ASSETEDITOR_PLUGIN_PATHS`，指向仓库内 `DevPlugins/blender-controls/`。AE 同时读取当前账户的已安装插件。启动前检查待处理的插件变更，测试期间不要在插件管理器中安装、更新或移除插件。
+
+本地手动包在 PowerShell 7 中执行 `.\scripts\pack-plugin.ps1 -NoRestore` 生成，前提是上一节源码引用模式的还原已完成。脚本检查宿主提交、构建、测试、核对测试 DLL 和清单、生成 ZIP 并逐文件回读，拒绝覆盖同版本包。正式文件为 `packages/blender-controls-0.1.0.zip`，唯一顶层目录为 `blender-controls/`。测试版本输出到 `packages/test/`。打包暂存位于 `packages/_staging/`。
+
+### 插件市场
+
+[构建工作流](.github/workflows/build.yml)与[宿主更新工作流](.github/workflows/update-asseteditor.yml)沿用[官方模板](https://github.com/TheAssetEditorGroup/TheAssetEditor-PluginTemplate)，固定调用官方共享工作流 `b86c2cfc313e0678e97a37e512a30cb796136851`。版本标签应与工程版本匹配，例如 `v0.1.0`。市场使用工作流生成的 ZIP、同版本清单和来源证明。市场 ZIP 的 `plugin.json` 和 DLL 直接位于根目录，不含手动包的外层文件夹。
+
+按[官方登记说明](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins#add-your-plugin)，发布并核对资产后，在市场仓库登记 `plugins/blender-controls.json`。内容为 `{"id":"blender-controls","repo":"Szy-Cathay/TheAssetEditor-Plugin-BlenderControls"}`。本机模拟包只用于检查布局。线上资产、来源证明和 SHA-256 需在发布后单独核对，不用手动包替换。
+
+## AssetEditor 升级后的适配步骤
+
+1. 在独立仓库核对目标提交、宿主版本、依赖与子模块状态。阅读输入、Kitbash、插件注册、设置、主题和清单接口差异。同步调整宿主核验脚本中的固定提交。
+2. 重建新宿主，复核 `Directory.Build.props`、`Editors/Plugin.props`、`PluginInfo`、`dependsOn` 和资源嵌入。确认 `DevPlugins` 内仅有一个目标插件。
+3. 跑源码与预编译两种验证，核对测试进程使用的宿主 DLL 与 Release 版本。按实际版本打测试包并回读，检查依赖缺失、停用和正常加载。
+4. 用户实机核实视口开场角度、轴球、切回原生、G/R/RR/S、独立边、W 圈选、X-Ray、输入提示、历史操作、快捷键帮助和三个开关。记录实际加载路径、构建号和依赖状态。
+5. 经确认后发布新版本，回读并记录最终资产。保留验收记录，更新 [进度](PROGRESS.md)、[中文说明](README.zh.md) 和 [英文说明](README.md)。
+
+### 验收与校验值
+
+2026-12-12，`0.1.0-test.6` 在上述官方基线完成用户实机验收。原开发路径为旧插件目录下 `.build/unpacked/0.1.0-test.6/ae-blender-controls/`，启动命令指定该路径，日志确认原 ID 和版本注册及 Kitbash 开启。插件测试 153/153。测试 ZIP SHA-256 为 `0C0F74280F5628DBF4F6952ED5C90D318871A540811CFD548D26313D9AFD8B5E`。
+
+独立仓库本地 `0.1.0` 使用新 ID 和名称。插件、测试工程严格 Release 构建 0 警告、0 错误，宿主源码首次完整构建有上游警告。源码和预编译两种引用模式各通过 154/154，均无跳过。手动包采用源码引用模式，对应的测试 DLL 与包内 DLL 完全一致。通过 AE 的 PluginDiscovery 和 PluginLoader 离线验证两种布局，依赖开启时无加载警告，禁用时联动停用，缺失时拒绝加载。另在原实测宿主上完成手动包离线加载验证。
+
+| 项目 | 本地结果 |
+| --- | --- |
+| 清单 | `blender-controls` · `BlenderControls` · `0.1.0` · `0.79.0` · `Editors.BlenderControls.dll` · `["kitbash"]` |
+| 手动 ZIP SHA-256 | `02F87162236DED928687A58EC86C27EA0DE67FE1C66B6A3270DF0982FE333220` |
+| DLL SHA-256 | `563CD050B7EDC7C0569F4BAD93029E6CD2F3851A0E6DF4012A993450D284A5A7` |
+| DLL 版本 | 产品版本 `0.1.0`，文件和程序集版本 `0.1.0.0` |
+| 宿主 EXE SHA-256 | `D75AA3A1C1420B61915BBEA8A85C7011A55878062604252A5D997156FF6A0F96` |
+| 测试记录 | 本机 `.build/qa/final-source.trx`、`prebuilt.trx`、`load-check.log` 和 `previous-host-load.log` |
+
+新 ID 的实机复核、安装、GitHub 发布及市场登记均待执行。[接续入口](PROGRESS.md#接续入口)

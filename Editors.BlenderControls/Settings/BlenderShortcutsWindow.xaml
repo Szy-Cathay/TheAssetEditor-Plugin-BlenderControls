@@ -1,0 +1,63 @@
+<Window x:Class="Editors.BlenderControls.Settings.BlenderShortcutsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Width="960" Height="680" MinHeight="380" MinWidth="720"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{DynamicResource CustomWindowStyle}">
+    <Window.Resources>
+        <DataTemplate x:Key="ShortcutRow">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutKeys"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border VerticalAlignment="Top" HorizontalAlignment="Left"
+                        Margin="0,0,12,0" Padding="7,2" CornerRadius="10" BorderThickness="1"
+                        BorderBrush="{DynamicResource Window.Static.Border}"
+                        Background="{DynamicResource ToolBarTrayBackground}">
+                    <TextBlock Text="{Binding Keys}" TextWrapping="Wrap" MaxWidth="144"
+                               FontWeight="SemiBold"/>
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Description}" TextWrapping="Wrap"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ShortcutGroup">
+            <StackPanel Margin="0,0,0,18">
+                <TextBlock Text="{Binding Heading}" FontSize="14" FontWeight="SemiBold"
+                           Margin="0,0,0,5"/>
+                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource ShortcutRow}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ShortcutColumn">
+            <StackPanel Grid.IsSharedSizeScope="True">
+                <TextBlock Text="{Binding Heading}" FontSize="19" FontWeight="SemiBold"
+                           Margin="0,0,0,14"/>
+                <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource ShortcutGroup}"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel Margin="20,16">
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" Padding="0,12,0,0"
+                BorderBrush="{DynamicResource Window.Static.Border}">
+            <Button HorizontalAlignment="Right" MinWidth="84" Padding="14,4" Content="{Binding Close}"
+                    IsCancel="True" Click="Close_Click"/>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,8,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.85*"/>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="1.15*"/>
+                </Grid.ColumnDefinitions>
+                <ContentControl Content="{Binding Navigation}" ContentTemplate="{StaticResource ShortcutColumn}"/>
+                <ContentControl Grid.Column="2" Content="{Binding Modeling}"
+                                ContentTemplate="{StaticResource ShortcutColumn}"/>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

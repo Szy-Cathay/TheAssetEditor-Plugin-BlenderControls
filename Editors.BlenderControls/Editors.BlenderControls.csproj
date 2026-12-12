@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="AssetEditorRoot;AssetEditorBinDir">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <PluginId>blender-controls</PluginId>
+    <PluginName>BlenderControls</PluginName>
+    <Version>0.1.0</Version>
+    <PluginDependsOn>kitbash</PluginDependsOn>
+    <PluginDescription>Blender-style viewport navigation and modeling for Kitbash.</PluginDescription>
+    <PluginAuthor>Szy-Cathay</PluginAuthor>
+  </PropertyGroup>
+  <!-- The official workflow archives the contents of the one folder under DevPlugins. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <OutputPath>$(DevPluginsDirectory)$(PluginId)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <Import Project="$(AssetEditorRoot)Editors\Plugin.props" />
+  <ItemGroup Condition="'$(UsePrebuiltAssetEditor)' != 'true' and '$(AssetEditorRoot)' == '$(_BlenderControlsWritableHost)'">
+    <ProjectReference Include="$(AssetEditorRoot)Shared\SharedCore\Shared.Core\Shared.Core.csproj" />
+    <ProjectReference Include="$(AssetEditorRoot)Shared\SharedUI\Shared.Ui\Shared.Ui.csproj" />
+    <ProjectReference Include="$(AssetEditorRoot)GameWorld\GameWorldCore\GameWorld.Core\GameWorld.Core.csproj" />
+    <ProjectReference Include="$(AssetEditorRoot)Editors\Kitbashing\KitbasherEditor\Editors.KitbasherEditor.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePrebuiltAssetEditor)' == 'true'">
+    <Reference Include="Shared.Core;Shared.Ui;Shared.CoreLog;GameWorld.Core;MonoGame.Framework;Microsoft.Extensions.DependencyInjection.Abstractions;Serilog">
+      <HintPath>$(AssetEditorBinDir)%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Editors.KitbasherEditor">
+      <HintPath>$(AssetEditorBinDir)Plugins\kitbash\Editors.KitbasherEditor.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Test.BlenderControls" />
+  </ItemGroup>
+</Project>

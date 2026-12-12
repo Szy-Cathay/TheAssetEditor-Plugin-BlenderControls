@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="AssetEditorRoot;AssetEditorBinDir">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NUnit" Version="4.4.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" PrivateAssets="all" />
+    <ProjectReference Include="..\Editors.BlenderControls\Editors.BlenderControls.csproj" AdditionalProperties="" />
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePrebuiltAssetEditor)' == 'true'">
+    <Reference Include="GameWorld.Core;MonoGame.Framework;Shared.Core;Shared.Ui;Microsoft.Extensions.DependencyInjection.Abstractions">
+      <HintPath>$(AssetEditorBinDir)%(Identity).dll</HintPath>
+    </Reference>
+    <Reference Include="Editors.KitbasherEditor">
+      <HintPath>$(AssetEditorBinDir)Plugins\kitbash\Editors.KitbasherEditor.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

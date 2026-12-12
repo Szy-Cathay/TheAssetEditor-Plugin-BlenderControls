@@ -1,0 +1,28 @@
+<Project TreatAsLocalProperty="AssetEditorRoot;AssetEditorBinDir">
+  <PropertyGroup>
+    <BlenderControlsRoot>$(MSBuildThisFileDirectory)</BlenderControlsRoot>
+    <_BlenderControlsWritableHost>$(BlenderControlsRoot)TheAssetEditor\</_BlenderControlsWritableHost>
+    <AssetEditorRoot Condition="'$(AssetEditorRoot)' == ''">$(_BlenderControlsWritableHost)</AssetEditorRoot>
+    <AssetEditorRoot>$([MSBuild]::NormalizeDirectory('$(BlenderControlsRoot)', '$(AssetEditorRoot)'))</AssetEditorRoot>
+    <UsePrebuiltAssetEditor Condition="'$(UsePrebuiltAssetEditor)' == ''">false</UsePrebuiltAssetEditor>
+    <AssetEditorBinDir Condition="'$(AssetEditorBinDir)' == ''">$(AssetEditorRoot)AssetEditor\bin\Release\net10.0-windows</AssetEditorBinDir>
+    <AssetEditorBinDir>$([MSBuild]::NormalizeDirectory('$(AssetEditorRoot)', '$(AssetEditorBinDir)'))</AssetEditorBinDir>
+    <!-- Keep Release for submodule project references omitted from BlenderControls.sln. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+    <AssetEditorBuiltInPlugin>false</AssetEditorBuiltInPlugin>
+    <CopyToDevPlugins>false</CopyToDevPlugins>
+    <DevPluginsDirectory>$(BlenderControlsRoot)DevPlugins\</DevPluginsDirectory>
+  </PropertyGroup>
+  <Import Project="$(AssetEditorRoot)Directory.Build.props" />
+  <!-- Propagate the solution configuration through Kitbash's transitive AE project references. -->
+  <ItemDefinitionGroup>
+    <ProjectReference>
+      <AdditionalProperties>ShouldUnsetParentConfigurationAndPlatform=false</AdditionalProperties>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+  <Target Name="CheckBlenderControlsHost" BeforeTargets="Restore;PrepareForBuild">
+    <Error Condition="'$(UsePrebuiltAssetEditor)' != 'true' and '$(AssetEditorRoot)' != '$(_BlenderControlsWritableHost)'" Text="Only the TheAssetEditor submodule can be built from source. For an external checkout use UsePrebuiltAssetEditor=true." />
+    <Error Condition="!Exists('$(AssetEditorRoot)GameWorld\GameWorldCore\GameWorld.Core\WpfWindow\Input\ViewportInput.cs') or !Exists('$(AssetEditorRoot)Editors\Kitbashing\KitbasherEditor\Interactions\KitbashInteraction.cs')" Text="AssetEditorRoot must contain the shared WPF viewport input types and Kitbash interaction API." />
+    <Error Condition="'$(UsePrebuiltAssetEditor)' == 'true' and (!Exists('$(AssetEditorBinDir)GameWorld.Core.dll') or !Exists('$(AssetEditorBinDir)Plugins\kitbash\Editors.KitbasherEditor.dll') or !Exists('$(AssetEditorBinDir)Plugins\kitbash\plugin.json'))" Text="Build the matching AssetEditor Release host with Kitbash first or set AssetEditorBinDir to its output." />
+  </Target>
+</Project>
