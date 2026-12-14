@@ -27,6 +27,8 @@ Open **View → BlenderControls…** to change navigation, modeling and Alt mous
 
 **[Download BlenderControls 1.0.0 for Windows](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)** · [Release notes](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0) · [Build from source](TECHNICAL.md#依赖与本地重建)
 
+ZIP SHA-256 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81` · [Build provenance](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)
+
 - Before upgrading, back up your settings and existing plugin outside the Plugins folder. The standalone plugin retains its ID and settings.
 - Select `blender-controls-1.0.0.zip` in **Settings → Plugins → Browse → Install from file** and restart AssetEditor. The release ZIP contains `plugin.json` at the root.
 - For a manual build, close AssetEditor. Back up any previous plugin outside the Plugins folder. Extract the ZIP containing the `blender-controls/` folder into `%USERPROFILE%\AssetEditor\Plugins\`. The final path must be `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`, alongside `Editors.BlenderControls.dll`.

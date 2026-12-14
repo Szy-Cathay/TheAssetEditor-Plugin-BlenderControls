@@ -28,6 +28,8 @@
 
 **[下载 BlenderControls 1.0.0（Windows）](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)** · [发布说明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0) · [本地重建](TECHNICAL.md#依赖与本地重建)
 
+正式 ZIP 的 SHA-256 为 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81`。[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)
+
 - 升级前将配置和原插件备份到 Plugins 目录外。新版沿用独立版的 ID 和设置。
 - 在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，直接选中 `blender-controls-1.0.0.zip` 并重启 AE。发布包根目录包含 `plugin.json`。
 - **本机手动包** 内含 `blender-controls/` 目录。先关闭 AE，将已安装的旧版备份到 Plugins 目录外，再把手动包解压到 `%USERPROFILE%\AssetEditor\Plugins\`。最终应为 `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`，与 `Editors.BlenderControls.dll` 同级。

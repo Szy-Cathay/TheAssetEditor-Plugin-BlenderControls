@@ -1,13 +1,15 @@
 # BlenderControls 进度
 
-## 1.0.0 适配与验证
+## 1.0.0 发布与验证
 
-2026-12-14 在本地分支 `codex/asseteditor-080-v1` 完成 [AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 适配。构建输入为 `bb33b74bf053c7f29f566dd1fffac8d032e6bb26`，宿主 gitlink、源码和正式 EXE 对应 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。插件 ID 和 `kitbash` 依赖保持不变。
+2026-12-14 已推送分支 `codex/asseteditor-080-v1` 并发布 [v1.0.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0)。[官方共享工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/49262108439)从标签提交 `6b71af3686f70a05627004aa73ab669d4df0bd90` 构建，测试 162/162 通过。与候选提交 `bb33b74bf053c7f29f566dd1fffac8d032e6bb26` 之间只有四份文档差异。[AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 的 gitlink、源码和正式 EXE 均对应 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。
+
+- [下载正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)，SHA-256 为 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81`。已核对 GitHub 摘要、包内外清单和[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)。本机副本在 `packages/github/v1.0.0/`。
+- 正式包 DLL 配合官方宿主程序集复测通过 162/162。正式 ZIP 通过下述原版 EXE 加载和独立桌面回归，详情见[技术手册](TECHNICAL.md#验收与校验值)。未改主分支、旧标签、日用环境或市场。
 
 - 本机候选包为 `packages/test/blender-controls-1.0.0-candidate.zip`，SHA-256 为 `9BE32006AC9B53283B94EDFB03688B1CBFBE25896D3D16F0CC166390A3580450`。根层 `plugin.json` 记录 `blender-controls`、`1.0.0` 和 `0.80.0`。
 - 源码引用、预编译引用和换用官方发布程序集的候选 DLL 回归各通过 162/162。原版 EXE 进程内验证安装服务、加载器和 Kitbash 依赖状态。
 - 在独立桌面使用正式包的托管入口验证三开关重启、中文菜单、Kitbash 变换与原生分组交错撤销、取消预览保留重做、停用建模和停用插件后原生 Q/W/E/R。物理鼠标捕获使用测试回调，详情见[技术手册](TECHNICAL.md#验收与校验值)。
-- [正式发布包](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0)由官方共享工作流从版本标签构建，候选包的校验值只适用于本地测试。未改日用环境或市场。
 
 ## 0.1.0 发布记录
 

@@ -121,6 +121,35 @@ v0.80 为 `CommandStackUndoEvent` 增加 `IsMutation`，Kitbash 根据该值更�
 
 **验证边界**　完整单文件 EXE 的内置运行时是 .NET 10.0.10，无法采用本次 WPF 测试的目录重定向，故只在该 EXE 中测试安装与加载服务。未操作系统文件选择器。独立桌面不支持物理鼠标捕获，变换测试仅对捕获入口使用测试回调。关闭设置后独立桌面需激活主窗口，未向当前桌面发送键鼠输入。正式 EXE 下的真实键鼠操作、连续拖动回绕、自动窗口激活和用户手感仍需实机验收。候选包未安装到日用环境。
 
+#### 2026-12-14 · GitHub Release v1.0.0
+
+[v1.0.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0) 对应 `6b71af3686f70a05627004aa73ab669d4df0bd90`。相对候选提交 `bb33b74` 仅更新两份 README、进度和技术手册。宿主子模块仍为 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。[官方工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/49262108439)完成 Windows 构建，162 项测试全部通过，跳过 0 项。正式 DLL 产品版本为 `1.0.0+6b71af3686f70a05627004aa73ab669d4df0bd90`，文件和程序集版本均为 `1.0.0.0`。
+
+| 回读文件 | SHA-256 |
+| --- | --- |
+| [blender-controls-1.0.0.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip) | `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81` |
+| `plugin.json` | `1B5D4F298AB48425380B77DD2CDA08037E22B0DB4C9C79CE6BF746588BAE1084` |
+| `Editors.BlenderControls.dll` | `34440BDDBC18C09B047E9F3995B8A704823AD11409F8A9661504A63F7EE86FB4` |
+| `Editors.BlenderControls.pdb` | `9C48CE308884B4FD7579AE554F3B0653453EAED2E3D7D6A4B79449D95EB07FE0` |
+| `Editors.BlenderControls.deps.json` | `53A24F2FEA689AC9E4DE8468D4D0355C15C7CF09C5B6CBC79CED3D555D7FCBBE` |
+
+从 GitHub 下载的 ZIP 和清单均与资产摘要一致。ZIP 根层仅含表中四个文件，包内外清单和候选清单逐字节相同。[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)已核验，签发工作流、工作流提交、源标签和源提交均匹配。下载件和证明在 `packages/github/v1.0.0/`。换设备时可在新的空目录内验证。
+
+```powershell
+$repo = 'Szy-Cathay/TheAssetEditor-Plugin-BlenderControls'
+$zip = 'blender-controls-1.0.0.zip'
+gh release download v1.0.0 --repo $repo --pattern $zip --pattern plugin.json
+if ($LASTEXITCODE) { throw 'Download failed' }
+if ((Get-FileHash $zip).Hash -ne '08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81') { throw 'ZIP digest mismatch' }
+gh attestation verify $zip --repo $repo `
+    --signer-workflow TheAssetEditorGroup/TheAssetEditor-Plugins/.github/workflows/build-plugin.yml `
+    --signer-digest b86c2cfc313e0678e97a37e512a30cb796136851 `
+    --source-ref refs/tags/v1.0.0 --source-digest 6b71af3686f70a05627004aa73ab669d4df0bd90 --deny-self-hosted-runners
+if ($LASTEXITCODE) { throw 'Provenance verification failed' }
+```
+
+正式 DLL 与 v0.80 官方程序集组合回归通过 162/162。用下载的正式 ZIP 重跑上述隔离验证，两个独立配置内安装的 DLL 均与正式包一致。原版 EXE 进程内的三种 Kitbash 依赖状态通过。托管入口的七个阶段通过，包括三开关跨重启、G → 原生分组 → R → S 的交错撤销、预览取消保留重做、插件停用再启用、激活主窗口后视口焦点及原生 Q/W/E/R。仍适用上文的物理输入和窗口激活限制。测试结果和证明在 `.build/qa/ae080/release-v1.0.0/`，进程日志和界面截图在同级的 `blender-100/` 和 `blender-101/`（截图仅后者）。
+
 #### 0.1.0 历史基线
 
 2026-12-12，`0.1.0-test.6` 在 `0.79.0` 的 `a75b9511d7c9af00b74640695cb1a8b5098e490a` 完成用户实机验收。原开发路径为旧插件目录下 `.build/unpacked/0.1.0-test.6/ae-blender-controls/`，启动命令指定该路径，日志确认原 ID 和版本注册及 Kitbash 开启。插件测试 153/153。测试 ZIP SHA-256 为 `0C0F74280F5628DBF4F6952ED5C90D318871A540811CFD548D26313D9AFD8B5E`。
