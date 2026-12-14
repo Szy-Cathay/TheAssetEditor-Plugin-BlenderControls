@@ -4,7 +4,7 @@
 
 在 AssetEditor 的 **Kitbash** 视口里使用 Blender 式导航和建模。可以用中键环绕模型、单独选边、圈选和穿透选取，也可以直接键入精确的变换数值。其他编辑器沿用原生操作。
 
-**1.0.0 本地候选版** · 插件 ID 为 `blender-controls`，需要 [Windows 版 AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 和启用的内置 `kitbash`。对应[宿主源码 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)，清单中的宿主版本为 `0.80.0`。
+**版本 1.0.0** · 插件 ID 为 `blender-controls`，需要 [Windows 版 AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 和启用的内置 `kitbash`。对应[宿主源码 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)，清单中的宿主版本为 `0.80.0`。
 
 ## 常用操作
 
@@ -26,11 +26,12 @@
 
 ## 获取、安装与回退
 
-1.0.0 尚未发布。按[本地重建](TECHNICAL.md#依赖与本地重建)生成 `packages/test/blender-controls-1.0.0-candidate.zip`，在独立测试环境中验证。[旧版 0.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) 对应先前的宿主基线。
+**[下载 BlenderControls 1.0.0（Windows）](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)** · [发布说明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0) · [本地重建](TECHNICAL.md#依赖与本地重建)
 
-- **候选包** 根目录直接包含 `plugin.json`。在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，选中 ZIP 并重启测试实例。更换 EXE 目录仍会共用当前 Windows 账户的 AE 配置，隔离测试应使用独立测试账户或已验证的隔离环境。
+- 升级前将配置和原插件备份到 Plugins 目录外。新版沿用独立版的 ID 和设置。
+- 在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，直接选中 `blender-controls-1.0.0.zip` 并重启 AE。发布包根目录包含 `plugin.json`。
 - **本机手动包** 内含 `blender-controls/` 目录。先关闭 AE，将已安装的旧版备份到 Plugins 目录外，再把手动包解压到 `%USERPROFILE%\AssetEditor\Plugins\`。最终应为 `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`，与 `Editors.BlenderControls.dll` 同级。
-- 在「设置 → 插件 → 已安装」确认 **BlenderControls 1.0.0** 和 Kitbash 已启用。升级前备份配置和原插件。沿用独立版的 ID 和设置，不要同时加载旧测试版 `ae-blender-controls`。
+- 在「设置 → 插件 → 已安装」确认 **BlenderControls 1.0.0** 和 Kitbash 已启用。不要同时加载旧测试版 `ae-blender-controls`。
 - 回退时关闭 AE，将当前插件目录移出 Plugins，再还原备份。仅需停用时，在「已安装」中关闭后重启 AE。
 
 ## 本地开发
