@@ -4,7 +4,7 @@
 
 Use Blender-style navigation and modeling in AssetEditor's **Kitbash** viewport. Orbit a model with the middle mouse button, select edges independently, or type a precise transformation without leaving the viewport. Other editors keep their usual controls.
 
-**Version 0.1.0** · ID `blender-controls` · Requires the built-in `kitbash` plugin on Windows. The verified host baseline is [AssetEditor 0.79.0 at a75b9511d](https://github.com/donkeyProgramming/TheAssetEditor/tree/a75b9511d7c9af00b74640695cb1a8b5098e490a). The older [v0.79 download](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.79) lacks the required plugin interfaces.
+**Local candidate 1.0.0** · ID `blender-controls` · Requires [AssetEditor v0.80 for Windows](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) with the built-in `kitbash` plugin enabled. The manifest targets `0.80.0` at [host commit c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd).
 
 ## Controls
 
@@ -25,13 +25,11 @@ Open **View → BlenderControls…** to change navigation, modeling and Alt mous
 
 ## Install and roll back
 
-**[Download BlenderControls 0.1.0 for Windows](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip)** · [Release notes](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) · [Build from source](TECHNICAL.md#依赖与本地重建)
+1.0.0 is pending release. [Build the candidate locally](TECHNICAL.md#依赖与本地重建) to produce `packages/test/blender-controls-1.0.0-candidate.zip`. The [previous release 0.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) targets an earlier host.
 
-The SHA-256 of `blender-controls-0.1.0.zip` from GitHub is `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106`.
-
-- Select the downloaded ZIP in **Settings → Plugins → Browse → Install from file**, then restart AssetEditor. After listing, the plugin can also be installed from [the AssetEditor plugin directory](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/).
+- The candidate has `plugin.json` at the ZIP root. Use **Settings → Plugins → Browse → Install from file** and restart the test instance. A second EXE folder still shares the same Windows profile. Use a separate test account or a verified isolated environment.
 - For a manual build, close AssetEditor. Back up any previous plugin outside the Plugins folder. Extract the ZIP containing the `blender-controls/` folder into `%USERPROFILE%\AssetEditor\Plugins\`. The final path must be `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`, alongside `Editors.BlenderControls.dll`.
-- Confirm **BlenderControls 0.1.0** and **Kitbash Tool** in **Settings → Plugins → Installed**. Do not load the earlier `ae-blender-controls` test build alongside this plugin. The new ID starts with its own settings.
+- Confirm **BlenderControls 1.0.0** and **Kitbash Tool** in **Settings → Plugins → Installed**. Back up your settings and existing plugin before upgrading. The standalone plugin retains its ID and settings. Do not load the earlier `ae-blender-controls` test build alongside it.
 - To roll back, close the app, move the current folder out of Plugins and restore the backup. To disable only, switch off the plugin in **Installed** and restart.
 
 ## Development

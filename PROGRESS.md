@@ -1,6 +1,15 @@
 # BlenderControls 进度
 
-## 进度
+## 1.0.0 本地候选版
+
+2026-12-14 在本地分支 `codex/asseteditor-080-v1` 完成 [AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 适配。构建输入为 `bb33b74bf053c7f29f566dd1fffac8d032e6bb26`，宿主 gitlink、源码和正式 EXE 对应 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。插件 ID 和 `kitbash` 依赖保持不变。
+
+- 本机候选包为 `packages/test/blender-controls-1.0.0-candidate.zip`，SHA-256 为 `9BE32006AC9B53283B94EDFB03688B1CBFBE25896D3D16F0CC166390A3580450`。根层 `plugin.json` 记录 `blender-controls`、`1.0.0` 和 `0.80.0`。
+- 源码引用、预编译引用和换用官方发布程序集的候选 DLL 回归各通过 162/162。原版 EXE 进程内验证安装服务、加载器和 Kitbash 依赖状态。
+- 在独立桌面使用正式包的托管入口验证三开关重启、中文菜单、Kitbash 变换与原生分组交错撤销、取消预览保留重做、停用建模和停用插件后原生 Q/W/E/R。物理鼠标捕获使用测试回调，详情见[技术手册](TECHNICAL.md#验收与校验值)。
+- 仅本地候选，未改当前账户的 AE 设置和插件，未推送、打标签、发布或更改市场。旧版交付物保留。
+
+## 0.1.0 发布记录
 
 2026-12-12 已在[独立公开仓库 TheAssetEditor-Plugin-BlenderControls](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls)完成迁移并发布 [v0.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0)。[下载正式包](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip) · [发布工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/48954319863)
 
@@ -8,7 +17,7 @@
 
 宿主为官方 [AssetEditor a75b9511d7c9af00b74640695cb1a8b5098e490a](https://github.com/donkeyProgramming/TheAssetEditor/tree/a75b9511d7c9af00b74640695cb1a8b5098e490a)，工程版本 `0.79.0`，目标 `net10.0-windows`。Git 子模块 `TheAssetEditor` 锁定该提交。已复核 MIT 许可、提交范围和宿主子模块。
 
-## 验收结论
+### 旧版验收结论
 
 | 构建 | 已验证范围 |
 | --- | --- |
@@ -23,13 +32,11 @@
 
 ## 待办
 
-1. 建议在开发加载下简短复核新名称、三个开关的保存与重新启动、Kitbash 手感。新 ID 不继承测试 ID 的设置。
-2. 经确认后核对正式安装范围、备份与逐文件校验。
-3. 经确认后向 [AE 插件市场](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins#add-your-plugin)提交 `plugins/blender-controls.json`，跟进登记检查。
-4. 将 GitHub 总仓库整理为插件目录。核实各插件源码、历史文档、备份及本地独有内容的去向后，再按授权处理原本地总仓库。
+1. 在官方 v0.80 完整桌面环境中实机验收候选，重点核对物理键鼠、连续拖动和回绕、切换焦点、常用模型上的变换及撤销。
+2. 正式安装、同步、发布和市场登记均待另行授权。保留候选和旧版备份，勿直接把本机候选作为发布资产。
 
 ## 接续入口
 
 [本地输入与重建](TECHNICAL.md#依赖与本地重建) · [升级适配](TECHNICAL.md#asseteditor-升级后的适配步骤) · [验收和校验值](TECHNICAL.md#验收与校验值) · [用户说明](README.zh.md)
 
-换设备时先初始化子模块，核对宿主提交，再按手册重建。缓存、手动包和离线测试日志留在原机器。通过上方下载链接获取正式包并核对 SHA-256。
+1.0.0 分支目前仅在本机。换设备前需要取得上述提交，随后初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和离线测试日志仅存本机。上方 0.1.0 下载链接仅用于历史版本。

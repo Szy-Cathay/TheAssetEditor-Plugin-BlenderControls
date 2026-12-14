@@ -4,7 +4,7 @@
 
 在 AssetEditor 的 **Kitbash** 视口里使用 Blender 式导航和建模。可以用中键环绕模型、单独选边、圈选和穿透选取，也可以直接键入精确的变换数值。其他编辑器沿用原生操作。
 
-**版本 0.1.0** · 插件 ID 为 `blender-controls`，依赖 Windows 版 AE 自带的 `kitbash`。当前验证基线为 [AssetEditor 0.79.0 的 a75b9511d 提交](https://github.com/donkeyProgramming/TheAssetEditor/tree/a75b9511d7c9af00b74640695cb1a8b5098e490a)。较早的 [v0.79 下载版](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.79) 缺少所需接口，同名版本需要核对提交。
+**1.0.0 本地候选版** · 插件 ID 为 `blender-controls`，需要 [Windows 版 AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 和启用的内置 `kitbash`。对应[宿主源码 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)，清单中的宿主版本为 `0.80.0`。
 
 ## 常用操作
 
@@ -26,13 +26,11 @@
 
 ## 获取、安装与回退
 
-**[下载 BlenderControls 0.1.0（Windows）](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v0.1.0/blender-controls-0.1.0.zip)** · [发布说明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) · [本地重建](TECHNICAL.md#依赖与本地重建)
+1.0.0 尚未发布。按[本地重建](TECHNICAL.md#依赖与本地重建)生成 `packages/test/blender-controls-1.0.0-candidate.zip`，在独立测试环境中验证。[旧版 0.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v0.1.0) 对应先前的宿主基线。
 
-GitHub 发布包 `blender-controls-0.1.0.zip` 的 SHA-256 为 `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106`。
-
-- **市场或 GitHub Release** 的 ZIP 根目录直接包含 `plugin.json`。在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，直接选中下载的 ZIP 并重启 AE。上架后也可从[插件目录](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/)查找。
+- **候选包** 根目录直接包含 `plugin.json`。在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，选中 ZIP 并重启测试实例。更换 EXE 目录仍会共用当前 Windows 账户的 AE 配置，隔离测试应使用独立测试账户或已验证的隔离环境。
 - **本机手动包** 内含 `blender-controls/` 目录。先关闭 AE，将已安装的旧版备份到 Plugins 目录外，再把手动包解压到 `%USERPROFILE%\AssetEditor\Plugins\`。最终应为 `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`，与 `Editors.BlenderControls.dll` 同级。
-- 在「设置 → 插件 → 已安装」确认 **BlenderControls 0.1.0** 和 Kitbash 已启用。不要同时加载旧测试版 `ae-blender-controls`。新 ID 使用独立设置，首次启动恢复三个开关的默认值。
+- 在「设置 → 插件 → 已安装」确认 **BlenderControls 1.0.0** 和 Kitbash 已启用。升级前备份配置和原插件。沿用独立版的 ID 和设置，不要同时加载旧测试版 `ae-blender-controls`。
 - 回退时关闭 AE，将当前插件目录移出 Plugins，再还原备份。仅需停用时，在「已安装」中关闭后重启 AE。
 
 ## 本地开发

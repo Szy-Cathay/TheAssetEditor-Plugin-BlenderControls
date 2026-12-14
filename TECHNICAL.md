@@ -29,6 +29,7 @@
 | [控制条](Editors.BlenderControls/Modeling/BlenderViewportWidget.cs)、[设置](Editors.BlenderControls/Settings/BlenderControlsSettingsWindow.xaml)、[快捷键](Editors.BlenderControls/Settings/BlenderShortcutsWindow.xaml) | 视口选项、主题化窗口和帮助 |
 | [英文](Editors.BlenderControls/Language_En.json)、[中文](Editors.BlenderControls/Language_Cn.json)、[法文](Editors.BlenderControls/Language_Fr.json) | 各 129 个键。迁移时统一键前缀，仅改动 Name 和 Open 的文本 |
 | [测试](Test.BlenderControls/SettingsAndResourcesTests.cs) 和 [交互回归](Test.BlenderControls/KitbashInteractionTests.cs) | 校验新身份、两种提供程序、资源、实时设置及历史快捷键 |
+| [历史栈回归](Test.BlenderControls/KitbashHistoryTests.cs) 和 [设置回读](Test.BlenderControls/ModelingSettingsTests.cs) | 使用宿主变换会话、原生分组、命令栈和设置序列化器验证 v0.80 行为 |
 | [构建配置](Directory.Build.props)、[宿主核验](scripts/Get-BlenderControlsHost.ps1)、[开发启动](scripts/launch-dev-ae.ps1)、[本机打包](scripts/pack-plugin.ps1) | 核对宿主和插件版本、路径、依赖及包内文件 |
 
 独立迁移沿用原测试工程的 38 个输入。10 个文件有变动，包含构建属性、两个工程、入口常量、三份译文、两份脚本和一份测试。与 `0.1.0-test.6` 比对，导航、建模、设置实现和窗口 XAML 内容保持一致。
@@ -38,12 +39,14 @@
 ### 宿主与本地输入
 
 - Windows、Git、能构建 `net10.0-windows` WPF 的 .NET SDK、NuGet 依赖和 MonoGame 内容工具。实机使用 D3D11。当前本地使用 SDK `11.0.100` 和 .NET 10 桌面运行时，官方工作流安装 .NET 10 SDK。PowerShell 脚本推荐使用 PowerShell 7。
-- [官方宿主](https://github.com/donkeyProgramming/TheAssetEditor/tree/a75b9511d7c9af00b74640695cb1a8b5098e490a)由 [.gitmodules](.gitmodules) 指向，完整提交为 `a75b9511d7c9af00b74640695cb1a8b5098e490a`。`AssetEditor/AssetEditor.csproj` 版本 `0.79.0`，启用内置 Kitbash。官方早期 `v0.79` 下载版缺少所需接口。
+- [官方 v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 的 Windows 资产为 `AssetEditor_080.rar`。子模块锁定[提交 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)。工程和清单使用 `0.80.0`。Kitbash 自带清单的插件版本为 `1.0.0`，AE 在已安装列表中按内置插件规则显示为宿主版本 `0.80.0`。
 - 从独立仓库根目录执行以下命令。先核对 `git submodule status` 的提交。初次构建从 NuGet 还原包。子模块自带 `GameWorld/ContentProject/.config/dotnet-tools.json`。
 
 ```powershell
 git submodule update --init --depth 1
 git submodule status
+git rev-parse HEAD:TheAssetEditor
+git -C TheAssetEditor rev-parse HEAD
 dotnet build TheAssetEditor/AssetEditor/AssetEditor.csproj -c Release
 dotnet restore BlenderControls.sln
 dotnet build BlenderControls.sln -c Release --no-restore
@@ -64,17 +67,26 @@ dotnet restore BlenderControls.sln
 
 关闭已运行的 AE 后，执行 `.\run.cmd`，或在构建后使用 `.\scripts\launch-dev-ae.ps1`。仅本次 AE 子进程接收 `ASSETEDITOR_PLUGIN_PATHS`，指向仓库内 `DevPlugins/blender-controls/`。AE 同时读取当前账户的已安装插件。启动前检查待处理的插件变更，测试期间不要在插件管理器中安装、更新或移除插件。
 
-本地手动包在 PowerShell 7 中执行 `.\scripts\pack-plugin.ps1 -NoRestore` 生成，前提是上一节源码引用模式的还原已完成。脚本检查宿主提交、构建、测试、核对测试 DLL 和清单、生成 ZIP 并逐文件回读，拒绝覆盖同版本包。正式文件为 `packages/blender-controls-0.1.0.zip`，唯一顶层目录为 `blender-controls/`。测试版本输出到 `packages/test/`。打包暂存位于 `packages/_staging/`。
+上节两条 `git rev-parse` 输出均应为 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。宿主核验脚本检查 EXE 产品和文件版本。源码编译的宿主逐个核对关键程序集提交，官方单文件版本核对 EXE 与 Kitbash DLL 的 SHA-256。
+
+在源码引用模式完成还原后，从独立仓库根目录用 PowerShell 7 打包。候选包的 `plugin.json`、DLL、PDB 和 `.deps.json` 直接放在根目录。脚本会重新构建并测试，核对测试 DLL 和清单，逐文件回读，拒绝覆盖已有包。
+
+```powershell
+.\scripts\pack-plugin.ps1 -NoRestore -Candidate
+Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA256
+```
+
+省略 `-Candidate` 可生成单层 `blender-controls/` 目录的手动包。暂存位于 `packages/_staging/`。本机候选包没有线上来源证明。换目录启动 EXE 仍会使用当前账户的设置和插件。开发启动脚本只设置额外的搜索路径，不提供配置隔离。隔离验收应使用独立测试账户，或在宿主处理待安装项之前验证所有测试目录均已重定向。
 
 ### 插件市场
 
-[构建工作流](.github/workflows/build.yml)与[宿主更新工作流](.github/workflows/update-asseteditor.yml)沿用[官方模板](https://github.com/TheAssetEditorGroup/TheAssetEditor-PluginTemplate)，固定调用官方共享工作流 `b86c2cfc313e0678e97a37e512a30cb796136851`。版本标签应与工程版本匹配，例如 `v0.1.0`。市场使用工作流生成的 ZIP、同版本清单和来源证明。市场 ZIP 的 `plugin.json` 和 DLL 直接位于根目录，不含手动包的外层文件夹。
+[构建工作流](.github/workflows/build.yml)与[宿主更新工作流](.github/workflows/update-asseteditor.yml)沿用[官方模板](https://github.com/TheAssetEditorGroup/TheAssetEditor-PluginTemplate)，固定调用官方共享工作流 `b86c2cfc313e0678e97a37e512a30cb796136851`。推送版本标签会触发发布，只在获准发布后使用与工程版本一致的标签。市场使用工作流生成的 ZIP、同版本清单和来源证明。市场 ZIP 的 `plugin.json` 和 DLL 直接位于根目录，不含手动包的外层文件夹。
 
 按[官方登记说明](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins#add-your-plugin)，发布并核对资产后，在市场仓库登记 `plugins/blender-controls.json`。内容为 `{"id":"blender-controls","repo":"Szy-Cathay/TheAssetEditor-Plugin-BlenderControls"}`。本机模拟包只用于检查布局。线上资产、来源证明和 SHA-256 需在发布后单独核对，不用手动包替换。
 
 ## AssetEditor 升级后的适配步骤
 
-1. 在独立仓库核对目标提交、宿主版本、依赖与子模块状态。阅读输入、Kitbash、插件注册、设置、主题和清单接口差异。同步调整宿主核验脚本中的固定提交。
+1. 在独立仓库核对正式标签提交、宿主版本、依赖与子模块状态。阅读输入、Kitbash、插件注册、设置、主题和清单接口差异。同步调整宿主核验脚本中的固定提交、版本和官方二进制摘要。
 2. 重建新宿主，复核 `Directory.Build.props`、`Editors/Plugin.props`、`PluginInfo`、`dependsOn` 和资源嵌入。确认 `DevPlugins` 内仅有一个目标插件。
 3. 跑源码与预编译两种验证，核对测试进程使用的宿主 DLL 与 Release 版本。按实际版本打测试包并回读，检查依赖缺失、停用和正常加载。
 4. 用户实机核实视口开场角度、轴球、切回原生、G/R/RR/S、独立边、W 圈选、X-Ray、输入提示、历史操作、快捷键帮助和三个开关。记录实际加载路径、构建号和依赖状态。
@@ -82,7 +94,36 @@ dotnet restore BlenderControls.sln
 
 ### 验收与校验值
 
-2026-12-12，`0.1.0-test.6` 在上述官方基线完成用户实机验收。原开发路径为旧插件目录下 `.build/unpacked/0.1.0-test.6/ae-blender-controls/`，启动命令指定该路径，日志确认原 ID 和版本注册及 Kitbash 开启。插件测试 153/153。测试 ZIP SHA-256 为 `0C0F74280F5628DBF4F6952ED5C90D318871A540811CFD548D26313D9AFD8B5E`。
+#### 2026-12-14 · 1.0.0 本地候选版
+
+构建提交 `bb33b74bf053c7f29f566dd1fffac8d032e6bb26`。正式 EXE 产品版本为 `0.80.0+c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`，文件版本为 `0.80.0.0`。插件程序集和文件版本为 `1.0.0.0`，产品版本为 `1.0.0+bb33b74bf053c7f29f566dd1fffac8d032e6bb26`。根层清单为 `blender-controls` · `BlenderControls` · `1.0.0` · `0.80.0` · `Editors.BlenderControls.dll` · `["kitbash"]`。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| 官方 `AssetEditor_080.rar` | `8E71CA963EE260561749650666BFEE2B50113D7392624544DE0B27C154C74A1B` |
+| 官方 `AssetEditor.exe` | `E21A140106A6C6D11B691FA7C27ECDB8FD3391DA0D1110691CFCD0E149EEBD5B` |
+| 官方 `Plugins/kitbash/Editors.KitbasherEditor.dll` | `8AA3392538C403F4B3D1517B0482E30E8113804218FCEA6E424CE56EDC0FBFAE` |
+| `packages/test/blender-controls-1.0.0-candidate.zip` | `9BE32006AC9B53283B94EDFB03688B1CBFBE25896D3D16F0CC166390A3580450` |
+| `plugin.json` | `1B5D4F298AB48425380B77DD2CDA08037E22B0DB4C9C79CE6BF746588BAE1084` |
+| `Editors.BlenderControls.dll` | `A152EFBB06C9EA9844EF83537996635B6DB18FE5B5FF61C66EE792ABB3FCD071` |
+
+v0.80 为 `CommandStackUndoEvent` 增加 `IsMutation`，Kitbash 根据该值更新未保存标记。插件沿用宿主变换会话和历史栈。新增回归直接驱动宿主的变换会话和 `GroupObjectsCommand`，检查变换入栈次数、撤销事件及重做保留情况。测试用反射调用内部会话工厂，升级宿主需复核签名。导航、建模算法及原有 ID 未改。
+
+本机记录位于 `.build/qa/ae080/`，汇总见其中的 `verification.txt`。测试工具、官方文件及截图不随插件分发。测试进程禁止联网，日志中检查更新和下载市场列表的连接失败符合预期。
+
+| 层级 | 方法与结果 | 记录 |
+| --- | --- | --- |
+| 本地构建与测试 | 宿主源码 Release 有 1,620 条警告、0 错误。插件与测试工程源码引用和严格预编译引用均 0 警告、0 错误，各 162/162。使用包内 DLL 和正式发行版的 AE、Kitbash 等程序集重跑 162/162 | `host-single.log`、`source.trx`、`prebuilt.trx`、`official.trx`、`official-inputs.txt`、`pack.log` |
+| 原版 EXE 进程内 | 在进入通常启动流程前，调用官方安装服务解包、暂存、应用到专用目录，并以官方加载器检查三种依赖状态。启用时零加载警告，有两个菜单项，英中法各 129 键。停用 Kitbash 时联动停用，缺少依赖时拒绝加载 | `blender-3/loader*.txt` |
+| 隔离 WPF | 从同一 EXE 取出正式托管程序集，以本机 .NET 10.0.15 启动 `AssetEditor.dll`。进程内重定向用户目录，启动前检查设置、日志、插件和待安装路径。仅用专用桌面及测试配置，关闭 IPC、音频及联网查询。中文视图菜单、快捷键窗口、三个开关全关与全开在三次启动间回读一致 | `blender-8/first.txt`、`second.txt`、`third.txt` 和 PNG |
+| Kitbash | 从工具菜单打开，补入空 LOD0 后用原生命令创建 726 顶点方块。WPF 键盘和文本事件驱动 G、R、S，宿主按键入口驱动撤销和重做。核对顶点数据、撤销提示及未保存标记。顺序为 G、原生分组、R、S。预览和取消不入栈，取消保留重做，原生分组按 AE 规则仅可撤销 | `blender-8/third.txt`、`third-box.png` |
+| 实时停用与重启 | 关闭建模后激活主窗口，键盘焦点回到视口，Q/W/E/R 恢复原生行为。通过已安装列表复选框和宿主的 ApplyTo、Save 保存停用状态。重启后菜单和控件消失，Kitbash 仍可用，原生热键与焦点正常。再启用重启后复测通过 | `blender-8/disable.txt`、`native.txt`、`reenabled.txt`、`focus.txt` |
+
+**验证边界**　完整单文件 EXE 的内置运行时是 .NET 10.0.10，无法采用本次 WPF 测试的目录重定向，故只在该 EXE 中测试安装与加载服务。未操作系统文件选择器。独立桌面不支持物理鼠标捕获，变换测试仅对捕获入口使用测试回调。关闭设置后独立桌面需激活主窗口，未向当前桌面发送键鼠输入。正式 EXE 下的真实键鼠操作、连续拖动回绕、自动窗口激活和用户手感仍需实机验收。未安装到日用环境，未发布。
+
+#### 0.1.0 历史基线
+
+2026-12-12，`0.1.0-test.6` 在 `0.79.0` 的 `a75b9511d7c9af00b74640695cb1a8b5098e490a` 完成用户实机验收。原开发路径为旧插件目录下 `.build/unpacked/0.1.0-test.6/ae-blender-controls/`，启动命令指定该路径，日志确认原 ID 和版本注册及 Kitbash 开启。插件测试 153/153。测试 ZIP SHA-256 为 `0C0F74280F5628DBF4F6952ED5C90D318871A540811CFD548D26313D9AFD8B5E`。
 
 独立仓库本地 `0.1.0` 使用新 ID 和名称。插件、测试工程严格 Release 构建 0 警告、0 错误，宿主源码首次完整构建有上游警告。源码和预编译两种引用模式各通过 154/154，均无跳过。手动包采用源码引用模式，对应的测试 DLL 与包内 DLL 完全一致。通过 AE 的 PluginDiscovery 和 PluginLoader 离线验证两种布局，依赖开启时无加载警告，禁用时联动停用，缺失时拒绝加载。另在原实测宿主上完成手动包离线加载验证。
 
