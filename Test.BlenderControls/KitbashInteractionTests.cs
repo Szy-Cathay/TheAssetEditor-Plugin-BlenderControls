@@ -14,7 +14,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Test.BlenderControls;
 
-public class KitbashInteractionTests
+public partial class KitbashInteractionTests
 {
     private static readonly Vector2 Origin = new(50, 50);
 
@@ -543,6 +543,34 @@ public class KitbashInteractionTests
         Assert.That(viewport.IsNativeGizmoSuppressed, Is.False);
     }
 
+    [Test]
+    [Apartment(ApartmentState.STA)]
+    public void DetachingBeforeDispatcherRunsCannotStealFocusOrReplaySelection()
+    {
+        var viewport = new Viewport();
+        var deferred = new Queue<Action>();
+        var interaction = Create(viewport, defer: deferred.Enqueue);
+        Key(interaction, Keys.Tab);
+        var widget = (BlenderViewportWidget)interaction.CreateViewportWidget();
+        ((CheckBox)widget.Children[2]).IsChecked = true;
+        Key(interaction, Keys.W);
+        viewport.HitIndices = [1];
+        Pointer(interaction, KitbashInputKind.PointerDown, MouseButton.Left, Origin);
+        viewport.ActiveSelection?.Cancel();
+        interaction.OnInterrupted(KitbashInterruption.FocusLost);
+        Assert.That(deferred, Has.Count.EqualTo(2));
+
+        // KitbashInteractionHost.Detach interrupts and disposes the provider in the same call.
+        interaction.OnInterrupted(KitbashInterruption.Disabled);
+        interaction.Dispose();
+        while (deferred.TryDequeue(out var action))
+            action();
+        Assert.That(viewport.FocusRequests, Is.Zero);
+        Assert.That(viewport.SelectionCommits, Is.Zero);
+        Assert.That(viewport.IsNativeGizmoSuppressed, Is.False);
+        Assert.That(viewport.LeaseDisposed, Is.True);
+    }
+
     private static int CountPrimitives(KitbashOverlayBuilder overlay, string field) =>
         ((System.Collections.ICollection)typeof(KitbashOverlayBuilder).GetField(field,
             BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(overlay)!).Count;
@@ -567,16 +595,20 @@ public class KitbashInteractionTests
         interaction.Update(new(TimeSpan.FromMilliseconds(16), viewport.Metrics, viewport.Camera, point ?? Origin,
             Vector2.Zero, ViewportModifiers.None, hasFocus, pointerAvailable) { IsPointerOverViewport = pointerOver });
 
-    private sealed class Viewport : IBlenderKitbashViewport
+    private class Viewport : IBlenderKitbashViewport
     {
-        private readonly Rmv2MeshNode _mesh = (Rmv2MeshNode)RuntimeHelpers.GetUninitializedObject(typeof(Rmv2MeshNode));
+        private readonly Rmv2MeshNode _mesh;
         private readonly KitbashMeshPose _pose = (KitbashMeshPose)Activator.CreateInstance(typeof(KitbashMeshPose),
             BindingFlags.Instance | BindingFlags.NonPublic, null,
             [Matrix.Identity, new[] { Vector3.Zero, Vector3.Right, Vector3.Up, Vector3.One, Vector3.Backward },
              new ushort[] { 0, 1, 2, 1, 2, 3 }, new MeshEdge[] { new(0, 1), new(1, 2), new(0, 2), new(1, 3), new(2, 3) }],
             null)!;
 
-        public Viewport() => Current = new(GeometrySelectionMode.Object, [_mesh]);
+        public Viewport(Rmv2MeshNode? mesh = null)
+        {
+            _mesh = mesh ?? (Rmv2MeshNode)RuntimeHelpers.GetUninitializedObject(typeof(Rmv2MeshNode));
+            Current = new(GeometrySelectionMode.Object, [_mesh]);
+        }
 
         public ViewportMetrics Metrics => new(new Vector2(100), new Microsoft.Xna.Framework.Graphics.Viewport(0, 0, 100, 100));
         public ViewportCameraFrame Camera => new(new Vector3(0, 0, 10), Vector3.Forward, Vector3.Right, Vector3.Up,
@@ -620,7 +652,7 @@ public class KitbashInteractionTests
             return true;
         }
 
-        public bool TryBeginTransform(in KitbashTransformRequest request, out IKitbashTransformSession? session)
+        public virtual bool TryBeginTransform(in KitbashTransformRequest request, out IKitbashTransformSession? session)
         {
             LastTransformRequest = request;
             session = Transform;
@@ -639,8 +671,8 @@ public class KitbashInteractionTests
             return true;
         }
 
-        public bool TryUndo() { Undos++; return true; }
-        public bool TryRedo() { Redos++; return true; }
+        public virtual bool TryUndo() { Undos++; return true; }
+        public virtual bool TryRedo() { Redos++; return true; }
 
         public bool TryAcquirePointer(ViewportPointerCaptureMode mode, out IDisposable? lease)
         {

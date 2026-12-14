@@ -3,15 +3,39 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Editors.BlenderControls;
 using Editors.BlenderControls.Modeling;
 using Editors.BlenderControls.Navigation;
 using Editors.BlenderControls.Settings;
 using Shared.Core.Services;
+using Shared.Core.Settings;
 
 namespace Test.BlenderControls;
 
 public class ModelingSettingsTests
 {
+    [TestCase(false, false, false)]
+    [TestCase(true, false, true)]
+    [TestCase(false, true, true)]
+    [TestCase(true, true, false)]
+    public void HostSettingsRoundTripKeepsSwitchesIndependentAndOtherSectionsIntact(bool nav, bool alt, bool modeling)
+    {
+        var host = new ApplicationSettingsService();
+        host.LoadFromJson("""{"Plugins":{"other":{"keep":17},"blender-controls":{"Enabled":false}}}""");
+        var settings = new BlenderControlsSettingsService(host);
+        Assert.That(settings.Current, Is.EqualTo(new BlenderControlsOptions(false, true, true)));
+
+        var expected = new BlenderControlsOptions(nav, alt, modeling);
+        // Use the host's serializer without touching the account's settings file.
+        var editable = new BlenderControlsSettingsService(
+            () => host.GetPluginSettings<BlenderControlsSettings>(BlenderControlsPlugin.Id), () => { });
+        Assert.That(editable.TryApply(expected, out _), Is.True);
+        var restarted = new ApplicationSettingsService();
+        restarted.LoadFromJson(host.ToJson());
+        Assert.That(new BlenderControlsSettingsService(restarted).Current, Is.EqualTo(expected));
+        Assert.That(restarted.CurrentSettings.Plugins["other"].GetProperty("keep").GetInt32(), Is.EqualTo(17));
+    }
+
     [TestCase("{\"Enabled\":false,\"EnableAltNavigation\":false}", false, false)]
     [TestCase("{\"EnableNavigation\":true,\"Enabled\":false}", true, true)]
     [TestCase("{\"Enabled\":true,\"EnableNavigation\":false}", false, true)]

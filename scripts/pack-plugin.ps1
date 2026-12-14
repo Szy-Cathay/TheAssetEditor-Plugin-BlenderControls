@@ -1,6 +1,6 @@
-# Local hand-install archive only. The shared GitHub workflow creates and attests the flat marketplace ZIP.
+# Local archives only. -Candidate tests the flat installer layout without publishing or attesting it.
 [CmdletBinding()]
-param([switch]$NoRestore)
+param([switch]$NoRestore, [switch]$Candidate)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -31,8 +31,10 @@ function Assert-PluginPath([string]$Path) {
 
 
 $packages = Join-Path $pluginRoot 'packages'
-$destinationDir = if ($version.Contains('-test.')) { Join-Path $packages 'test' } else { $packages }
-$destination = Join-Path $destinationDir "$pluginId-$version.zip"
+$destinationDir = if ($Candidate -or $version.Contains('-test.')) { Join-Path $packages 'test' } else { $packages }
+$suffix = if ($Candidate) { '-candidate' } else { '' }
+$entryPrefix = if ($Candidate) { '' } else { "$pluginId/" }
+$destination = Join-Path $destinationDir "$pluginId-$version$suffix.zip"
 $runDir = Join-Path $packages ("_staging/" + [Guid]::NewGuid().ToString('N'))
 $hostRoot = Join-Path $pluginRoot 'TheAssetEditor'
 $hostBin = Join-Path $hostRoot 'AssetEditor/bin/Release/net10.0-windows'
@@ -44,11 +46,11 @@ $sourceCommit = git -C $hostRoot rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $hostInfo.Commit) { throw 'Check the AssetEditor submodule and Release host.' }
 $hostVersion = $hostInfo.Version
 $solution = Join-Path $pluginRoot 'BlenderControls.sln'
-$buildArgs = @('build', $solution, '-c', 'Release')
+$buildArgs = @('build', $solution, '-c', 'Release', '-m:1')
 if ($NoRestore) { $buildArgs += '--no-restore' }
 & dotnet @buildArgs
 if ($LASTEXITCODE) { throw 'Release build failed.' }
-& dotnet test $solution -c Release --no-build
+& dotnet test $solution -c Release --no-build -m:1
 if ($LASTEXITCODE) { throw 'Plugin tests failed.' }
 
 $baseline = & (Join-Path $PSScriptRoot 'launch-dev-ae.ps1') -ValidateOnly
@@ -76,22 +78,25 @@ try {
     try {
         foreach ($name in $files) {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-                $zip, (Join-Path $layout $name), "$pluginId/$name", [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+                $zip, (Join-Path $layout $name), "$entryPrefix$name", [IO.Compression.CompressionLevel]::Optimal) | Out-Null
         }
     } finally { $zip.Dispose() }
     $zip = [IO.Compression.ZipFile]::OpenRead($stagedZip)
     try {
         if ($zip.Entries.Count -ne $files.Count) { throw 'Unexpected ZIP entries.' }
         foreach ($name in $files) {
-            if ($null -eq $zip.GetEntry("$pluginId/$name")) { throw "Missing ZIP entry. $pluginId/$name" }
+            if ($null -eq $zip.GetEntry("$entryPrefix$name")) { throw "Missing ZIP entry. $entryPrefix$name" }
         }
     } finally { $zip.Dispose() }
     Expand-Archive -LiteralPath $stagedZip -DestinationPath $readback
-    $roots = @(Get-ChildItem -LiteralPath $readback -Force)
-    if ($roots.Count -ne 1 -or !$roots[0].PSIsContainer -or $roots[0].Name -cne $pluginId) {
-        throw 'The ZIP must have a single top-level plugin directory.'
+    $readbackDir = $readback
+    if (!$Candidate) {
+        $roots = @(Get-ChildItem -LiteralPath $readback -Force)
+        if ($roots.Count -ne 1 -or !$roots[0].PSIsContainer -or $roots[0].Name -cne $pluginId) {
+            throw 'The ZIP must have a single top-level plugin directory.'
+        }
+        $readbackDir = $roots[0].FullName
     }
-    $readbackDir = $roots[0].FullName
     $entries = @(Get-ChildItem -LiteralPath $readbackDir -Force)
     if ($entries.Count -ne $files.Count -or @($entries | Where-Object { $_.PSIsContainer }).Count) {
         throw 'Unexpected files in the ZIP.'

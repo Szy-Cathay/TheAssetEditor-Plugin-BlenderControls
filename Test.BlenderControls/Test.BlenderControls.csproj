@@ -14,7 +14,7 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
   <ItemGroup Condition="'$(UsePrebuiltAssetEditor)' == 'true'">
-    <Reference Include="GameWorld.Core;MonoGame.Framework;Shared.Core;Shared.Ui;Microsoft.Extensions.DependencyInjection.Abstractions">
+    <Reference Include="GameWorld.Core;MonoGame.Framework;Shared.Core;Shared.Ui;Shared.GameFormats;Shared.CoreLog;Serilog;Microsoft.Extensions.DependencyInjection.Abstractions">
       <HintPath>$(AssetEditorBinDir)%(Identity).dll</HintPath>
     </Reference>
     <Reference Include="Editors.KitbasherEditor">
