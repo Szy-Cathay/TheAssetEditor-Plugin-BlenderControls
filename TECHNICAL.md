@@ -82,7 +82,16 @@ Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA
 
 [构建工作流](.github/workflows/build.yml)与[宿主更新工作流](.github/workflows/update-asseteditor.yml)沿用[官方模板](https://github.com/TheAssetEditorGroup/TheAssetEditor-PluginTemplate)，固定调用官方共享工作流 `b86c2cfc313e0678e97a37e512a30cb796136851`。推送版本标签会触发发布，只在获准发布后使用与工程版本一致的标签。市场使用工作流生成的 ZIP、同版本清单和来源证明。市场 ZIP 的 `plugin.json` 和 DLL 直接位于根目录，不含手动包的外层文件夹。
 
-按[官方登记说明](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins#add-your-plugin)，发布并核对资产后，在市场仓库登记 `plugins/blender-controls.json`。内容为 `{"id":"blender-controls","repo":"Szy-Cathay/TheAssetEditor-Plugin-BlenderControls"}`。本机模拟包只用于检查布局。线上资产、来源证明和 SHA-256 需在发布后单独核对，不用手动包替换。
+[市场登记文件](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)已将 `blender-controls` 指向 `Szy-Cathay/TheAssetEditor-Plugin-BlenderControls`。v0.80 的 [PluginListService](https://github.com/donkeyProgramming/TheAssetEditor/blob/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd/AssetEditor.Hosting/Plugins/PluginListService.cs) 读取[在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)。下载列表失败时可能回退到本机缓存。核验新版本时应确认在线读取成功，再按插件 ID 查找发布条目，核对提交、版本、依赖、下载地址、文件大小、SHA-256 和来源证明。
+
+2026-12-14 在线核验通过。v0.80 的版本选择器为宿主 `0.80.0` 选中 `1.0.0`，传入 `0.79.0` 时选中 `0.1.0`。新版条目依赖 `kitbash`，入口为 `Editors.BlenderControls.dll`，指向 [v1.0.0 正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)，共 75,225 字节。提交和摘要与[发布记录](#验收与校验值)一致。
+
+| 独立测试配置 | 检查与结果 |
+| --- | --- |
+| 原版单文件 EXE，`blender-200/` | 在普通启动前以测试专用目录调用市场服务，实时读取列表，确认未走缓存。以 Kitbash 已存在为条件解析下载项，调用宿主服务下载、校验、暂存并应用。加载零警告，两个视图菜单项及三语资源通过。 |
+| 正式托管入口，`blender-201/` | 独立桌面的新配置先安装原正式包 0.1.0。自动打开「设置 → 插件 → 浏览」，搜索 BlenderControls，确认显示「有可用更新」和目标 1.0.0。触发界面「更新」按钮后显示「需要重启」。重启该测试实例，确认待处理项清空，插件和 Kitbash 加载零警告，中文菜单与设置可用。 |
+
+两次安装的清单、DLL、PDB 和依赖文件均与 GitHub 正式包逐字节一致。本机目录为 `.build/qa/ae080/`，汇总在 `release-v1.0.0/market-verification.txt`，界面证据为 `blender-201/first-offer.png` 和 `blender-201/first-staged.png`。本轮市场测试使用联网配置，未访问日用 AE 配置。界面检查使用 WPF 控件自动化，未进行物理键鼠验收。
 
 ## AssetEditor 升级后的适配步骤
 
@@ -90,7 +99,7 @@ Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA
 2. 重建新宿主，复核 `Directory.Build.props`、`Editors/Plugin.props`、`PluginInfo`、`dependsOn` 和资源嵌入。确认 `DevPlugins` 内仅有一个目标插件。
 3. 跑源码与预编译两种验证，核对测试进程使用的宿主 DLL 与 Release 版本。按实际版本打测试包并回读，检查依赖缺失、停用和正常加载。
 4. 用户实机核实视口开场角度、轴球、切回原生、G/R/RR/S、独立边、W 圈选、X-Ray、输入提示、历史操作、快捷键帮助和三个开关。记录实际加载路径、构建号和依赖状态。
-5. 经确认后发布新版本，回读并记录最终资产。保留验收记录，更新 [进度](PROGRESS.md)、[中文说明](README.zh.md) 和 [英文说明](README.md)。
+5. 经确认后发布新版本，回读并记录最终资产。待[插件市场](#插件市场)列出新版本，复查全新安装、旧版升级和重启后的加载结果。保留验收记录，更新 [进度](PROGRESS.md)、[中文说明](README.zh.md) 和 [英文说明](README.md)。
 
 ### 验收与校验值
 
@@ -109,7 +118,7 @@ Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA
 
 v0.80 为 `CommandStackUndoEvent` 增加 `IsMutation`，Kitbash 根据该值更新未保存标记。插件沿用宿主变换会话和历史栈。新增回归直接驱动宿主的变换会话和 `GroupObjectsCommand`，检查变换入栈次数、撤销事件及重做保留情况。测试用反射调用内部会话工厂，升级宿主需复核签名。导航、建模算法及原有 ID 未改。
 
-本机记录位于 `.build/qa/ae080/`，汇总见其中的 `verification.txt`。测试工具、官方文件及截图不随插件分发。测试进程禁止联网，日志中检查更新和下载市场列表的连接失败符合预期。
+本机记录位于 `.build/qa/ae080/`，汇总见其中的 `verification.txt`。测试工具、官方文件及截图不随插件分发。候选包离线回归时禁止联网，日志中检查更新和下载市场列表的连接失败符合预期。后续[市场验证](#插件市场)使用单独的测试目录。
 
 | 层级 | 方法与结果 | 记录 |
 | --- | --- | --- |
@@ -194,4 +203,4 @@ gh attestation verify $zip --repo $repo `
 if ($LASTEXITCODE) { throw 'Provenance verification failed' }
 ```
 
-用户实机验收对应原 ID 的 `0.1.0-test.6`。新 ID 的实机复核、安装和插件市场登记待执行。[接续入口](PROGRESS.md#接续入口)
+旧版用户实机验收对应原 ID 的 `0.1.0-test.6`。独立 ID 的 0.1.0 已用于验证升级至 1.0.0 的市场流程。[接续入口](PROGRESS.md#接续入口)

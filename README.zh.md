@@ -31,13 +31,14 @@
 正式 ZIP 的 SHA-256 为 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81`。[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)
 
 - 升级前将配置和原插件备份到 Plugins 目录外。新版沿用独立版的 ID 和设置。
-- 在 AE 的「设置 → 插件 → 浏览」中选择「从文件安装」，直接选中 `blender-controls-1.0.0.zip` 并重启 AE。发布包根目录包含 `plugin.json`。
+- 在 AE 的「设置 → 插件 → 浏览」中搜索 **BlenderControls**。确认[插件市场](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)显示版本 **1.0.0**、适配版本 **0.80.0**，点击「安装」或「更新」，然后重启 AE。列表仍显示旧版时，点击「刷新」。
+- 使用正式 ZIP 安装时，在同一页点击「从文件安装」，直接选中 `blender-controls-1.0.0.zip` 并重启 AE。发布包根目录包含 `plugin.json`。
 - **本机手动包** 内含 `blender-controls/` 目录。先关闭 AE，将已安装的旧版备份到 Plugins 目录外，再把手动包解压到 `%USERPROFILE%\AssetEditor\Plugins\`。最终应为 `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`，与 `Editors.BlenderControls.dll` 同级。
 - 在「设置 → 插件 → 已安装」确认 **BlenderControls 1.0.0** 和 Kitbash 已启用。不要同时加载旧测试版 `ae-blender-controls`。
 - 回退时关闭 AE，将当前插件目录移出 Plugins，再还原备份。仅需停用时，在「已安装」中关闭后重启 AE。
 
 ## 本地开发
 
-克隆时包含子模块，运行 `run.cmd --build-only` 仅构建，运行 `run.cmd` 构建并启动。启动命令只给本次 AE 子进程设置 `ASSETEDITOR_PLUGIN_PATHS`，AE 仍会读取已安装插件。用 `dotnet test BlenderControls.sln -c Release` 执行测试。
+重建发布版时，先检出 `v1.0.0` 并运行 `git submodule update --init`。运行 `run.cmd --build-only` 仅构建，运行 `run.cmd` 构建并启动。启动命令只给本次 AE 子进程设置 `ASSETEDITOR_PLUGIN_PATHS`，AE 仍会读取已安装插件。用 `dotnet test BlenderControls.sln -c Release` 执行测试。
 
 [技术手册](TECHNICAL.md) · [进度与验收](PROGRESS.md) · [MIT 许可](LICENSE)

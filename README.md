@@ -30,13 +30,14 @@ Open **View → BlenderControls…** to change navigation, modeling and Alt mous
 ZIP SHA-256 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81` · [Build provenance](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)
 
 - Before upgrading, back up your settings and existing plugin outside the Plugins folder. The standalone plugin retains its ID and settings.
-- Select `blender-controls-1.0.0.zip` in **Settings → Plugins → Browse → Install from file** and restart AssetEditor. The release ZIP contains `plugin.json` at the root.
+- In **Settings → Plugins → Browse**, search for **BlenderControls**. Check that the [plugin list](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json) offers **1.0.0** for **0.80.0**. Click **Install** or **Update** and restart AssetEditor. If the list is out of date, click **Refresh**.
+- To install from the release ZIP, choose **Install from file** on the same tab, select `blender-controls-1.0.0.zip` and restart AssetEditor. The ZIP contains `plugin.json` at the root.
 - For a manual build, close AssetEditor. Back up any previous plugin outside the Plugins folder. Extract the ZIP containing the `blender-controls/` folder into `%USERPROFILE%\AssetEditor\Plugins\`. The final path must be `%USERPROFILE%\AssetEditor\Plugins\blender-controls\plugin.json`, alongside `Editors.BlenderControls.dll`.
 - Confirm **BlenderControls 1.0.0** and **Kitbash Tool** in **Settings → Plugins → Installed**. Do not load the earlier `ae-blender-controls` test build alongside it.
 - To roll back, close the app, move the current folder out of Plugins and restore the backup. To disable only, switch off the plugin in **Installed** and restart.
 
 ## Development
 
-Clone with submodules, then run `run.cmd --build-only` to build or `run.cmd` to build and launch a development instance. The launcher sets `ASSETEDITOR_PLUGIN_PATHS` for the child process. AssetEditor also reads installed plugins. Run `dotnet test BlenderControls.sln -c Release` for the test suite.
+To reproduce the release, check out `v1.0.0` and run `git submodule update --init`. Run `run.cmd --build-only` to build or `run.cmd` to build and launch a development instance. The launcher sets `ASSETEDITOR_PLUGIN_PATHS` for the child process. AssetEditor also reads installed plugins. Run `dotnet test BlenderControls.sln -c Release` for the test suite.
 
 [Technical notes (中文)](TECHNICAL.md) · [Progress (中文)](PROGRESS.md) · [MIT license](LICENSE)

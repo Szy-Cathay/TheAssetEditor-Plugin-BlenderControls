@@ -1,12 +1,18 @@
 # BlenderControls 进度
 
-## 1.0.0 发布与验证
+## 1.0.0 发布、市场与验证
+
+2026-12-14 已核实[市场登记](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)和 [AE 在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)。AssetEditor v0.80 提供 BlenderControls **1.0.0**，旧版 **0.1.0** 仍对应 v0.79。市场中的提交、依赖、下载地址、大小和 SHA-256 均与正式发布一致。
+
+- 原版 EXE 在隔离目录中通过市场服务联网全新安装，加载零警告。另用独立桌面的官方托管入口，从「设置 → 插件 → 浏览」将 0.1.0 更新至 1.0.0。测试实例重启后插件和 Kitbash 均加载成功，两个测试目录的四个安装文件均与正式 ZIP 逐字节一致。[验证记录](TECHNICAL.md#插件市场)
+- 收尾时已将本次 9 个临时目录移到原盘回收站，并核对恢复记录和内容。保留正式下载件、来源证明、候选 ZIP、旧版回退包、宿主构建输入、测试工具、截图和日志。日用环境未变更。
+
+### 发布与回归
 
 2026-12-14 已推送分支 `codex/asseteditor-080-v1` 并发布 [v1.0.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.0.0)。[官方共享工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/49262108439)从标签提交 `6b71af3686f70a05627004aa73ab669d4df0bd90` 构建，测试 162/162 通过。与候选提交 `bb33b74bf053c7f29f566dd1fffac8d032e6bb26` 之间只有四份文档差异。[AssetEditor v0.80](https://github.com/donkeyProgramming/TheAssetEditor/releases/tag/v0.80) 的 gitlink、源码和正式 EXE 均对应 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。
 
 - [下载正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)，SHA-256 为 `08668D62C13F567B9FFF6C88665CD79ABC45A6836827738DB3E9848BD85E4C81`。已核对 GitHub 摘要、包内外清单和[构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/80907472)。本机副本在 `packages/github/v1.0.0/`。
-- 正式包 DLL 配合官方宿主程序集复测通过 162/162。正式 ZIP 通过下述原版 EXE 加载和独立桌面回归，详情见[技术手册](TECHNICAL.md#验收与校验值)。未改主分支、旧标签、日用环境或市场。
-
+- 正式包 DLL 配合官方宿主程序集复测通过 162/162。正式 ZIP 通过下述原版 EXE 加载和独立桌面回归，详情见[技术手册](TECHNICAL.md#验收与校验值)。
 - 本机候选包为 `packages/test/blender-controls-1.0.0-candidate.zip`，SHA-256 为 `9BE32006AC9B53283B94EDFB03688B1CBFBE25896D3D16F0CC166390A3580450`。根层 `plugin.json` 记录 `blender-controls`、`1.0.0` 和 `0.80.0`。
 - 源码引用、预编译引用和换用官方发布程序集的候选 DLL 回归各通过 162/162。原版 EXE 进程内验证安装服务、加载器和 Kitbash 依赖状态。
 - 在独立桌面使用正式包的托管入口验证三开关重启、中文菜单、Kitbash 变换与原生分组交错撤销、取消预览保留重做、停用建模和停用插件后原生 Q/W/E/R。物理鼠标捕获使用测试回调，详情见[技术手册](TECHNICAL.md#验收与校验值)。
@@ -30,15 +36,14 @@
 
 正式 ZIP 的 SHA-256 为 `624a136acccc4a7e28cadb8f8f22673c964365a5b0504ade009ce3ed8759c106`。[发布包与本地手动包的区别](TECHNICAL.md#github-release-v010)
 
-用户实机验收对应 `test.6`。独立版的菜单、设置持久化和实机加载还未由用户复核。尚未安装或上架。原测试目录和历史包仍保留。
+旧版用户实机验收仅覆盖 `test.6`。独立版 0.1.0 的正式包保留用于 v0.79 回退和市场升级验证。
 
 ## 待办
 
-1. 在官方 v0.80 完整桌面环境中实机验收发布版，重点核对物理键鼠、连续拖动和回绕、切换焦点、常用模型上的变换及撤销。
-2. 日用环境安装和市场登记待另行授权。保留候选和旧版备份。
+尚未在日用环境安装或由用户验收 v1.0.0。实机复核重点为物理键鼠、连续拖动和回绕、关闭设置后窗口自动激活、常用模型上的变换及撤销。
 
 ## 接续入口
 
 [本地输入与重建](TECHNICAL.md#依赖与本地重建) · [升级适配](TECHNICAL.md#asseteditor-升级后的适配步骤) · [验收和校验值](TECHNICAL.md#验收与校验值) · [用户说明](README.zh.md)
 
-换设备时检出 `v1.0.0` 获取发布源码，或检出 `codex/asseteditor-080-v1` 接续开发。随后初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和离线测试日志仅存本机。上方 0.1.0 下载链接仅用于历史版本。
+换设备时检出 `v1.0.0` 获取发布源码，或检出 `codex/asseteditor-080-v1` 接续开发。收尾时 `main` 仍为 0.1.0 基线。随后初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和测试日志仅存本机。上方 0.1.0 下载链接仅用于历史版本。
