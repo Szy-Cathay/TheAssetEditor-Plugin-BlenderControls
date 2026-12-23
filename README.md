@@ -139,9 +139,9 @@ To turn the whole plugin off, go to **File → Settings → Plugins → Installe
 
 For a locally built ZIP with a top-level `blender-controls/` folder, close AssetEditor, back up and move out the old version, then put that folder in `%USERPROFILE%\AssetEditor\Plugins\`. Check that `blender-controls\plugin.json` sits next to `Editors.BlenderControls.dll`. The GitHub release ZIP has `plugin.json` at the root. Use **Install from file** for that ZIP.
 
-[Release 1.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [Build provenance](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations) · [Plugin list](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json) · [Host source c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)
+[Release 1.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [Build provenance](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/85883795) · [Plugin list](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json) · [Host source c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)
 
-Compare the ZIP's SHA-256 with the digest on the release page. Plugin ID `blender-controls` depends on the built-in `kitbash` plugin.
+Release ZIP SHA-256 `C0F6D57A94090132E2DC5B488F4DD05E7EED82D7AADD2449C48703DEF7C3E8B7`. Plugin ID `blender-controls` depends on the built-in `kitbash` plugin.
 
 To reproduce the release, check out `v1.1.0` and run `git submodule update --init`. Run `run.cmd --build-only` to build or `run.cmd` to build and launch. The launcher sets `ASSETEDITOR_PLUGIN_PATHS` only for the child process. AssetEditor also reads installed plugins. Run `dotnet test BlenderControls.sln -c Release` for the test suite. See [build instructions (中文)](TECHNICAL.md#依赖与本地重建).
 

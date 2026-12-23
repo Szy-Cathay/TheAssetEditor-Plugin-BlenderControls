@@ -122,6 +122,24 @@ Get-FileHash .\packages\blender-controls-1.1.0.zip -Algorithm SHA256
 
 ### 验收与校验值
 
+#### 2026-12-23 · GitHub Release v1.1.0
+
+[发布标签](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0)指向 `348e1d58f7c45ed0b23a8dada0576e914e9c980f`，相对候选提交仅变更四份文档。[发布工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/51370170213)测试通过 187/187，包含宿主的构建报告 1,104 条警告、0 错误。正式 ZIP 为 77,152 字节。[来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/85883795)通过 GitHub CLI 验证，限定仓库、标签、源码提交、共享工作流及其固定提交，并排除自托管运行器。
+
+| 下载件及包内文件 | SHA-256 |
+| --- | --- |
+| [blender-controls-1.1.0.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.1.0/blender-controls-1.1.0.zip) | `C0F6D57A94090132E2DC5B488F4DD05E7EED82D7AADD2449C48703DEF7C3E8B7` |
+| 包内外 plugin.json | `A1289D92A97F3212B9E580CC39FEA4746015F9BBB6846A1151ABB7B0806E4FC4` |
+| Editors.BlenderControls.dll | `EBC211FE82EA4AFE00C09A9438DC43AF4168573BC203777095E914C135D143A5` |
+| Editors.BlenderControls.pdb | `F1377AE8C477436C3849793813D8C0BB87386BE7F9EB4141A7C30C09A3A070EE` |
+| Editors.BlenderControls.deps.json | `2CB36F172D47FC0FA80FE1B552AFBA0531C3B2C6D1F4F6FEBBE9D1284A4CA0B8` |
+
+下载件与证明保存在 `packages/github/v1.1.0/`，验证记录位于 `.build/qa/ae080/release-v1.1.0/`。DLL 产品版本包含标签提交。正式包的清单与候选包相同，DLL 和 PDB 由发布工作流重新生成。以下结果来自正式下载件。
+
+- `github/ae080.trx` 和 `github/ae081.trx` 各通过 187/187。0.80 原版 EXE 在 `blender-2/` 验证安装、加载、两个菜单项、三语各 129 个键及 Kitbash 三种依赖状态。
+- 0.80 托管入口在独立桌面运行，`blender-3/first.txt` 覆盖 9 个视口、特殊选区聚焦和相机状态保留，`third.txt` 覆盖 Kitbash 建模、撤销、重做和切回原生工具。实机验收对应下述测试版，离屏测试的输入限制相同。
+- `github/upgrade.log` 记录 0.81 安装服务从 1.0.0 和 1.1.0-test.1 分别升级至正式版，两次均逐文件核对通过，加载仅提示构建版本差异。将正式元数据加入列表副本后，版本选择器为 0.80 和 0.81 选中 1.1.0，为 0.79 选中 0.1.0。此项使用本地模拟列表，在线市场收录情况见[项目进度](PROGRESS.md)。
+
 #### 2026-12-23 · 1.1.0 转正
 
 用户在 AE v0.81 上验收通过 `1.1.0-test.1`，启动日志确认 Kitbash 和该版本已注册。转正前在 `15ad1bf` 工作区重建，DLL 与实测文件的 SHA-256 一致。实测源码和测试锁定在 `d78fed767386a2aa5c032343e78b3471d1ebd34f`，`989f4b8c58ac529fff34f66e9225567eafa7fdc1` 只把工程版本改为 `1.1.0`。宿主仍为 v0.80 的 `c4e82b8`。

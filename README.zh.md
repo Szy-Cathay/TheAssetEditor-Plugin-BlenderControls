@@ -139,9 +139,9 @@ VFX 需要先打开或新建特效。CSC 使用场景相机时，退出相机视
 
 仅当你自己打的包里有一层 `blender-controls/` 文件夹时，关闭 AssetEditor，备份并移出旧版，把这层文件夹放进 `%USERPROFILE%\AssetEditor\Plugins\`。检查 `blender-controls\plugin.json` 和 `Editors.BlenderControls.dll` 在同一目录。GitHub 正式包的 `plugin.json` 直接在 ZIP 根目录，请用「从文件安装」。
 
-[正式版 1.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations) · [插件市场列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json) · [宿主源码 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)
+[正式版 1.1.0](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/85883795) · [插件市场列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json) · [宿主源码 c4e82b8](https://github.com/donkeyProgramming/TheAssetEditor/tree/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd)
 
-可对照发布页上的 SHA-256 校验 ZIP。插件 ID 为 `blender-controls`，依赖内置的 `kitbash`。
+正式 ZIP 的 SHA-256 为 `C0F6D57A94090132E2DC5B488F4DD05E7EED82D7AADD2449C48703DEF7C3E8B7`。插件 ID 为 `blender-controls`，依赖内置的 `kitbash`。
 
 复现发布版时先检出 `v1.1.0`，运行 `git submodule update --init`。用 `run.cmd --build-only` 仅构建，或用 `run.cmd` 构建并启动。启动脚本仅为子进程设置 `ASSETEDITOR_PLUGIN_PATHS`，AssetEditor 仍会读取已安装插件。用 `dotnet test BlenderControls.sln -c Release` 运行测试。详见[本地重建](TECHNICAL.md#依赖与本地重建)。
 

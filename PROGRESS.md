@@ -1,11 +1,16 @@
 # BlenderControls 进度
 
-## 2026-12-23 · BlenderControls 1.1.0
+## 2026-12-23 · BlenderControls 1.1.0 已发布
+
+[GitHub Release](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.1.0/blender-controls-1.1.0.zip) · [发布工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/51370170213) · [构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/85883795)
 
 用户已在 AssetEditor v0.81 验收通过 1.1.0-test.1。新版将导航扩展到全部 9 个内置 3D 编辑器，建模操作和控制条仍限于 Kitbash。新增骨架工具、SuperView 和 CSC 的聚焦适配，保留三个开关和 kitbash 依赖。
 
 - 实测源码锁定在 d78fed7。正式工程版本提交 989f4b8 只改了版本号，继续使用 AE v0.80 的子模块提交 c4e82b8。在 v0.81 上加载成功，会提示构建版本差异。
 - 预编译、源码引用、候选 DLL 配合官方 0.80 和 0.81 程序集均通过 187/187。0.80 原版加载器通过 Kitbash 依赖检查。测试版另通过 9 视口离屏验证。详见[验收与校验值](TECHNICAL.md#验收与校验值)和[视口映射](TECHNICAL.md#视口范围与聚焦)。
+- 标签 `v1.1.0` 指向 `348e1d58f7c45ed0b23a8dada0576e914e9c980f`。正式 ZIP 的 SHA-256 为 `C0F6D57A94090132E2DC5B488F4DD05E7EED82D7AADD2449C48703DEF7C3E8B7`。已核对下载件与来源证明，保留在 `packages/github/v1.1.0/`。
+- 发布工作流和下载版搭配 AE 0.80、0.81 各通过 187/187。正式包通过 0.80 的 9 视口离屏回归、Kitbash 历史操作及 0.81 的两条隔离升级路径。
+- 发布当晚[在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)仍为 1.0.0。[市场登记](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)已生效，无需重复提交 PR。待自动收录后按[市场核验步骤](TECHNICAL.md#插件市场)检查在线条目、全新安装和升级。
 
 ## 1.0.0 发布、市场与验证
 
