@@ -2,12 +2,12 @@
 
 ## 最终需求与实现
 
-`BlenderControls` 为 AssetEditor 的 Kitbash 编辑器提供 Blender 式导航和建模。仓库名是 `TheAssetEditor-Plugin-BlenderControls`，插件 ID 为 `blender-controls`，入口程序集为 `Editors.BlenderControls.dll`。插件列表和设置窗口使用 `BlenderControls`。菜单项为「BlenderControls…」和「Blender 快捷键…」，快捷键帮助和操作提示按 AE 语言显示。
+`BlenderControls` 1.1.0 为 AssetEditor 自带的 9 个 3D 编辑器提供 Blender 式导航，建模操作仅适用于 Kitbash。沿用 v0.80 构建基线，v0.81 会提示构建版本差异。仓库名是 `TheAssetEditor-Plugin-BlenderControls`，插件 ID 为 `blender-controls`，入口程序集为 `Editors.BlenderControls.dll`。插件列表和设置窗口使用 `BlenderControls`。菜单项为「BlenderControls…」和「Blender 快捷键…」，快捷键帮助和操作提示按 AE 语言显示。
 
-- 导航仅支持 Kitbash，默认开启。新视口采用 yaw 26°、pitch −24°。Ctrl + 中键上拉靠近、下拉远离，轻点轴球平滑切换视图。关闭导航时保留当前相机状态。
-- 建模默认开启。G、R、RR、S 执行模态变换。普通鼠标拖动不显示悬浮数字，键盘数值和表达式显示在顶部状态区域。支持约束轴、精调、吸附、确认和取消。
+- 导航默认开启。9 个编辑器的新视口统一采用 yaw 26°、pitch −24°。Ctrl + 中键上拉靠近、下拉远离，轻点轴球平滑切换视图。切换导航开关时保留各标签页的相机状态。
+- Kitbash 建模默认开启。G、R、RR、S 执行模态变换。普通鼠标拖动不显示悬浮数字，键盘数值和表达式显示在顶部状态区域。支持约束轴、精调、吸附、确认和取消。
 - Tab 与 1/2/3 切换对象、点、独立边和面选择，空选区保留基础边线。编辑模式按 W 切换圈选，悬停显示半径，圈选与原生 Gizmo 互斥。支持 X-Ray 选取与高亮。建模开启时屏蔽 Kitbash 原生 Q/W/E/R 工具快捷键，工具栏仍可点击。
-- 右上角有紧凑控制条，快捷键窗口按组对齐键帽。设置窗口跟随 AE 主题，导航、建模和保留 Alt 三个开关默认开启，点击应用后对现有标签页生效。
+- 仅 Kitbash 右上角有建模控制条，快捷键窗口按组对齐键帽。设置窗口跟随 AE 主题，导航、建模和保留 Alt 三个开关默认开启，点击应用后对现有标签页生效。
 - 保留已知边界。未增加原生平面柄小方块和已旋转对象的局部轴非等比缩放。
 
 ## 技术路线
@@ -18,6 +18,24 @@
 
 [独立解决方案](BlenderControls.sln)仅含插件与测试项目。默认从子模块引用 AE 源码，构建参数向宿主的间接项目引用传递 Release 配置，避免解决方案外的项目退回 Debug。`AssetEditorBuiltInPlugin` 和 `CopyToDevPlugins` 均为 `false`。Release 直接输出到本仓库的 `DevPlugins/blender-controls/`，在官方工作流中只有一个清单。
 
+### 视口范围与聚焦
+
+[导航提供程序](Editors.BlenderControls/Navigation/BlenderNavigationProvider.cs) 通过 AE 的 `IViewportNavigationProvider` 逐视口生效。按注册 ID 精确匹配，不接管 TWUI、纹理查看器或未知编辑器。插件仍只依赖 `kitbash`。Kitbash 插件须启用，标签页可关闭。建模仍通过 `AddKitbashInteractionProvider` 注册。
+
+| 编辑器 | AE v0.80 注册 ID | 聚焦与相机 |
+| --- | --- | --- |
+| Kitbash 工具 | `Kitbash_Editor` | 复用原有对象、点、边、面选区 |
+| 骨架工具 | `VisualSkeletonEditor` | 按 `SelectedBoneDisplayPosition` 对准显示中的骨骼，保持缩放 |
+| 关键帧编辑器 | `AnimationKeyFrame_Editor` | 宿主返回的选区含动画骨骼 |
+| 骑乘者动画编辑器 | `MountTool_Editor` | 支持宿主选中的坐骑顶点 |
+| 动画重定向工具 | `AnimationRetarget_Editor` | 使用宿主提供的 3D 选区 |
+| SuperView | `SuperView_Editor` | 当前标记可聚焦时调用 `FocusSelectedTagCommand` |
+| BMD 编辑器 | `BMD_Editor` | 使用宿主选中的可选网格 |
+| 复合场景编辑器 | `Csc_Editor` | 自由视角下可调用 `FocusSelectedCommand`。通过场景相机观察时，AE 暂停插件导航，退出后重新接管 |
+| VFX 编辑器 | `Vfx_Editor` | 打开或新建特效后显示视口。特效树条目本身不提供 3D 选区 |
+
+小键盘小数点和 Ctrl + F 优先使用 `TryGetSelectionBounds`。无边界时，[选中项聚焦](Editors.BlenderControls/Navigation/EditorSelectionFocus.cs) 通过 `ScopeToken` 查找当前视口所属编辑器，按需读取上表中的公开属性和命令，避免额外的插件程序集依赖。无目标时不移动相机。升级 AE 时需核对注册 ID、公开属性名和命令可用条件。Ctrl + Shift + F 留给宿主搜索。
+
 ## 改动位置与行为
 
 | 入口 | 作用 |
@@ -27,7 +45,8 @@
 | [交互](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.cs)、[选择](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.Selection.cs)、[覆盖绘制](Editors.BlenderControls/Modeling/BlenderKitbashInteraction.Overlay.cs) | 模态输入、独立边、圈选与高亮 |
 | [变换](Editors.BlenderControls/Modeling/BlenderTransform.cs) 和 [输入](Editors.BlenderControls/Modeling/TransformNumericInput.cs) | 变换计算、数值字段和算术表达式 |
 | [控制条](Editors.BlenderControls/Modeling/BlenderViewportWidget.cs)、[设置](Editors.BlenderControls/Settings/BlenderControlsSettingsWindow.xaml)、[快捷键](Editors.BlenderControls/Settings/BlenderShortcutsWindow.xaml) | 视口选项、主题化窗口和帮助 |
-| [英文](Editors.BlenderControls/Language_En.json)、[中文](Editors.BlenderControls/Language_Cn.json)、[法文](Editors.BlenderControls/Language_Fr.json) | 各 129 个键。迁移时统一键前缀，仅改动 Name 和 Open 的文本 |
+| [英文](Editors.BlenderControls/Language_En.json)、[中文](Editors.BlenderControls/Language_Cn.json)、[法文](Editors.BlenderControls/Language_Fr.json) | 各 129 个键。设置和快捷键帮助区分视口导航与 Kitbash 建模 |
+| [跨编辑器测试](Test.BlenderControls/EditorNavigationTests.cs) | 验证 9 个注册 ID、排除项、建模注册、聚焦优先级和组合键 |
 | [测试](Test.BlenderControls/SettingsAndResourcesTests.cs) 和 [交互回归](Test.BlenderControls/KitbashInteractionTests.cs) | 校验新身份、两种提供程序、资源、实时设置及历史快捷键 |
 | [历史栈回归](Test.BlenderControls/KitbashHistoryTests.cs) 和 [设置回读](Test.BlenderControls/ModelingSettingsTests.cs) | 使用宿主变换会话、原生分组、命令栈和设置序列化器验证 v0.80 行为 |
 | [构建配置](Directory.Build.props)、[宿主核验](scripts/Get-BlenderControlsHost.ps1)、[开发启动](scripts/launch-dev-ae.ps1)、[本机打包](scripts/pack-plugin.ps1) | 核对宿主和插件版本、路径、依赖及包内文件 |
@@ -69,14 +88,14 @@ dotnet restore BlenderControls.sln
 
 上节两条 `git rev-parse` 输出均应为 `c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd`。宿主核验脚本检查 EXE 产品和文件版本。源码编译的宿主逐个核对关键程序集提交，官方单文件版本核对 EXE 与 Kitbash DLL 的 SHA-256。
 
-在源码引用模式完成还原后，从独立仓库根目录用 PowerShell 7 打包。候选包的 `plugin.json`、DLL、PDB 和 `.deps.json` 直接放在根目录。脚本会重新构建并测试，核对测试 DLL 和清单，逐文件回读，拒绝覆盖已有包。
+在源码引用模式完成还原后，从独立仓库根目录用 PowerShell 7 打包。脚本会重新构建并测试，核对测试 DLL 和清单，逐文件回读，拒绝覆盖已有包。以下命令生成本地手动包，包内只有一层 `blender-controls/`。
 
 ```powershell
-.\scripts\pack-plugin.ps1 -NoRestore -Candidate
-Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA256
+.\scripts\pack-plugin.ps1 -NoRestore
+Get-FileHash .\packages\blender-controls-1.1.0.zip -Algorithm SHA256
 ```
 
-省略 `-Candidate` 可生成单层 `blender-controls/` 目录的手动包。暂存位于 `packages/_staging/`。本机候选包没有线上来源证明。换目录启动 EXE 仍会使用当前账户的设置和插件。开发启动脚本只设置额外的搜索路径，不提供配置隔离。隔离验收应使用独立测试账户，或在宿主处理待安装项之前验证所有测试目录均已重定向。
+加上 `-Candidate` 可生成根层直接放置清单、DLL、PDB 和 `.deps.json` 的候选包。暂存位于 `packages/_staging/`。本机候选包没有线上来源证明。换目录启动 EXE 仍会使用当前账户的设置和插件。开发启动脚本只设置额外的搜索路径，不提供配置隔离。隔离验收应使用独立测试账户，或在宿主处理待安装项之前验证所有测试目录均已重定向。
 
 ### 插件市场
 
@@ -102,6 +121,28 @@ Get-FileHash .\packages\test\blender-controls-1.0.0-candidate.zip -Algorithm SHA
 5. 经确认后发布新版本，回读并记录最终资产。待[插件市场](#插件市场)列出新版本，复查全新安装、旧版升级和重启后的加载结果。保留验收记录，更新 [进度](PROGRESS.md)、[中文说明](README.zh.md) 和 [英文说明](README.md)。
 
 ### 验收与校验值
+
+#### 2026-12-23 · 1.1.0 转正
+
+用户在 AE v0.81 上验收通过 `1.1.0-test.1`，启动日志确认 Kitbash 和该版本已注册。转正前在 `15ad1bf` 工作区重建，DLL 与实测文件的 SHA-256 一致。实测源码和测试锁定在 `d78fed767386a2aa5c032343e78b3471d1ebd34f`，`989f4b8c58ac529fff34f66e9225567eafa7fdc1` 只把工程版本改为 `1.1.0`。宿主仍为 v0.80 的 `c4e82b8`。
+
+候选包 `packages/test/blender-controls-1.1.0-candidate.zip` 的 SHA-256 为 `836D4B781CCF7F1EC116CE3250F3784ED79F15A770F02004FA5F53DA1068AAB3`。预编译与源码引用构建均为 0 警告、0 错误。两种模式及候选 DLL 配合官方 v0.80 和 v0.81 程序集各通过 187/187。v0.80 的安装和加载服务验证了 Kitbash 正常、禁用及缺失三种情况。v0.81 加载器注册成功，两个菜单项可用，仅提示构建版本差异。记录在 `.build/qa/ae080/release-v1.1.0/`。
+
+#### 2026-12-23 · 1.1.0-test.1 跨编辑器导航
+
+本地测试包 `packages/test/blender-controls-1.1.0-test.1.zip`，宿主为 v0.80 的 `c4e82b8`，依赖仍为 `["kitbash"]`。以下记录对应用户验收的测试版。日志和截图位于本机 `.build/qa/ae080/nav-110-test1/`。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| 构建及自动测试 | Release 源码引用与严格预编译引用均为 0 警告、0 错误。两种模式和测试包 DLL 搭配官方 AE 程序集各通过 187/187。见 `source.trx`、`pre.trx`、`official.trx` 和 `official-inputs.txt` |
+| 包与依赖 | 单层目录内 4 个文件回读一致。原版 EXE 进程内调用安装和加载服务，正常加载零警告，Kitbash 停用时联动停用，缺失时拒绝加载。三语各 129 键。见 `pack.log` 和 `blender-2/loader*.txt` |
+| 9 个编辑器 | 使用官方托管程序集和隔离配置，实际创建 9 个标签页，逐个向宿主输入组件传递测试帧。旋转、平移、两种缩放、Alt 拖动、正交切换、方向球、轴向视图、F4、空选区及切回原生后保留各自相机通过。仅 Kitbash 有建模交互和控件。见 `blender-6/first.txt`、`blender-7/first.txt` 和 `blender-8/first.txt`，后两轮增加方向球与 Ctrl + 小键盘 3 |
+| 特殊聚焦 | 在只读样例上验证骨架工具的 `upperleg_left` 和 SuperView 的 Throt 空间标记。内存 CSC 样例验证选中元素聚焦、进入场景相机及退出后恢复。VFX 使用内存中的空特效文件打开预览 |
+| Kitbash 与界面 | 在 726 顶点方块上验证 G/R/S、原生分组、取消预览、撤销和重做，停用后原生 Q/W/E/R 恢复。见 `blender-6/third.txt`。已查看中英法设置与快捷键窗口截图 |
+
+测试包 SHA-256 为 `48066EC9579F5E02A922E340B65985FD982102F86EA88D35BFA7237F6EFAB7E1`。包内 DLL 为 `2F407FAFA518BD0B7E328A0B4C173F4F1D62C899F5D5064E953892B6D50CDF6C`。
+
+离屏测试未使用日用配置。建模捕获采用测试回调，导航拖动用合成输入帧。断网及样例缺少部分特效、相机边框贴图的日志不影响上述相机检查。用户反馈实机使用正常，未逐项记录物理鼠标捕获、连续回绕、编辑手柄及完整游戏资源场景的覆盖范围。
 
 #### 2026-12-14 · 1.0.0 本地候选版
 

@@ -1,5 +1,12 @@
 # BlenderControls 进度
 
+## 2026-12-23 · BlenderControls 1.1.0
+
+用户已在 AssetEditor v0.81 验收通过 1.1.0-test.1。新版将导航扩展到全部 9 个内置 3D 编辑器，建模操作和控制条仍限于 Kitbash。新增骨架工具、SuperView 和 CSC 的聚焦适配，保留三个开关和 kitbash 依赖。
+
+- 实测源码锁定在 d78fed7。正式工程版本提交 989f4b8 只改了版本号，继续使用 AE v0.80 的子模块提交 c4e82b8。在 v0.81 上加载成功，会提示构建版本差异。
+- 预编译、源码引用、候选 DLL 配合官方 0.80 和 0.81 程序集均通过 187/187。0.80 原版加载器通过 Kitbash 依赖检查。测试版另通过 9 视口离屏验证。详见[验收与校验值](TECHNICAL.md#验收与校验值)和[视口映射](TECHNICAL.md#视口范围与聚焦)。
+
 ## 1.0.0 发布、市场与验证
 
 2026-12-14 已核实[市场登记](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)和 [AE 在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)。AssetEditor v0.80 提供 BlenderControls **1.0.0**，旧版 **0.1.0** 仍对应 v0.79。市场中的提交、依赖、下载地址、大小和 SHA-256 均与正式发布一致。
@@ -38,12 +45,8 @@
 
 旧版用户实机验收仅覆盖 `test.6`。独立版 0.1.0 的正式包保留用于 v0.79 回退和市场升级验证。
 
-## 待办
-
-尚未在日用环境安装或由用户验收 v1.0.0。实机复核重点为物理键鼠、连续拖动和回绕、关闭设置后窗口自动激活、常用模型上的变换及撤销。
-
 ## 接续入口
 
 [本地输入与重建](TECHNICAL.md#依赖与本地重建) · [升级适配](TECHNICAL.md#asseteditor-升级后的适配步骤) · [验收和校验值](TECHNICAL.md#验收与校验值) · [用户说明](README.zh.md)
 
-`main` 已快进合并 `codex/asseteditor-080-v1` 的全部 5 个提交，包含 v1.0.0 发布源码和市场验证记录。换设备时从 `main` 接续开发，复现发布构建时检出 `v1.0.0`。随后初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和测试日志仅存本机。上方 0.1.0 下载链接仅用于历史版本。
+复现 1.1.0 时检出 v1.1.0，初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和测试日志仅存本机。旧版回退可检出 v1.0.0 或 v0.1.0，后者对应 AE v0.79。
