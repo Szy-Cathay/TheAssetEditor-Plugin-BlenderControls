@@ -103,7 +103,24 @@ Get-FileHash .\packages\blender-controls-1.1.0.zip -Algorithm SHA256
 
 [市场登记文件](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)已将 `blender-controls` 指向 `Szy-Cathay/TheAssetEditor-Plugin-BlenderControls`。v0.80 的 [PluginListService](https://github.com/donkeyProgramming/TheAssetEditor/blob/c4e82b8c1e552ff5e7cadd789fe5c1e48e2cbfbd/AssetEditor.Hosting/Plugins/PluginListService.cs) 读取[在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)。下载列表失败时可能回退到本机缓存。核验新版本时应确认在线读取成功，再按插件 ID 查找发布条目，核对提交、版本、依赖、下载地址、文件大小、SHA-256 和来源证明。
 
-2026-12-14 在线核验通过。v0.80 的版本选择器为宿主 `0.80.0` 选中 `1.0.0`，传入 `0.79.0` 时选中 `0.1.0`。新版条目依赖 `kitbash`，入口为 `Editors.BlenderControls.dll`，指向 [v1.0.0 正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)，共 75,225 字节。提交和摘要与[发布记录](#验收与校验值)一致。
+#### 2026-12-24 · 1.1.0 在线安装与升级
+
+AE 在线列表已收录 [1.1.0 正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.1.0/blender-controls-1.1.0.zip)。仓库、标签提交、入口程序集、`kitbash` 依赖、下载地址、77,152 字节的大小和 SHA-256 均与[发布记录](#验收与校验值)一致。每次从独立的空配置开始，确认设置、缓存、日志、插件目录和待处理路径均已隔离。升级组先用宿主安装服务装入已校验的 1.0.0 正式包。
+
+| 宿主与入口 | 全新安装 | 1.0.0 升级至 1.1.0 |
+| --- | --- | --- |
+| AE 0.80.0，官方托管入口 | `blender-14`，安装后重启，零加载警告 | `blender-15`，更新后重启，零加载警告 |
+| AE 0.81.0，官方托管入口 | `ae081/blender-24`，安装后重启，仅提示构建版本为 0.80.0 | `ae081/blender-23`，更新后重启，同一版本提示 |
+
+四组均在独立桌面用 WPF 控件打开「设置 → 插件 → 浏览」，联网搜索 BlenderControls，触发「安装」或「更新」。确认出现「需要重启」并保存，关闭测试进程后以同一配置启动新进程。检查插件与 Kitbash 已加载、两个视图菜单和设置窗口正常、待处理项清空。全新安装三个开关默认开启。升级组在 1.0.0 中关闭「保留 Alt 鼠标操作」，升级后保持关闭，另两项保持开启。未使用物理键鼠。
+
+另在 0.80 原版单文件 EXE 中以独立目录调用市场服务，确认在线读取成功且未走缓存，下载安装并加载 1.1.0，三语各 129 个键通过。0.79.0 的版本选择结果仍为 0.1.0。上述五个目录里的四个插件文件均与正式 ZIP 逐文件校验一致。测试仅开放市场列表和发布文件下载所需的网络访问，0.80 日志中的 AE 自身版本查询失败不影响市场验证。
+
+记录位于本机 `.build/qa/ae080/release-v1.1.0/market/`，汇总见 `market-verification.txt`。单文件验证见 `blender-10/loader.txt`，界面验证见表中各目录的 `first.txt`、`second.txt`、`first-offer.png` 和 `first-staged.png`。0.80 和 0.81 分别来自 `c4e82b8` 和 `55ccbcb`，托管入口使用 .NET 10.0.15。[安装截图](docs/images/plugin-browser.png) · [更新截图](docs/images/plugin-update.png)
+
+#### 2026-12-14 · 1.0.0 在线安装与升级
+
+当时 v0.80 的版本选择器为宿主 `0.80.0` 选中 `1.0.0`，传入 `0.79.0` 时选中 `0.1.0`。新版条目依赖 `kitbash`，入口为 `Editors.BlenderControls.dll`，指向 [v1.0.0 正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.0.0/blender-controls-1.0.0.zip)，共 75,225 字节。提交和摘要与[发布记录](#验收与校验值)一致。
 
 | 独立测试配置 | 检查与结果 |
 | --- | --- |

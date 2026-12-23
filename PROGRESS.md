@@ -1,6 +1,6 @@
 # BlenderControls 进度
 
-## 2026-12-23 · BlenderControls 1.1.0 已发布
+## 2026-12-24 · BlenderControls 1.1.0 已发布，市场安装与升级通过
 
 [GitHub Release](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/tag/v1.1.0) · [正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/releases/download/v1.1.0/blender-controls-1.1.0.zip) · [发布工作流](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/actions/runs/51370170213) · [构建来源证明](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-BlenderControls/attestations/85883795)
 
@@ -10,7 +10,9 @@
 - 预编译、源码引用、候选 DLL 配合官方 0.80 和 0.81 程序集均通过 187/187。0.80 原版加载器通过 Kitbash 依赖检查。测试版另通过 9 视口离屏验证。详见[验收与校验值](TECHNICAL.md#验收与校验值)和[视口映射](TECHNICAL.md#视口范围与聚焦)。
 - 标签 `v1.1.0` 指向 `348e1d58f7c45ed0b23a8dada0576e914e9c980f`。正式 ZIP 的 SHA-256 为 `C0F6D57A94090132E2DC5B488F4DD05E7EED82D7AADD2449C48703DEF7C3E8B7`。已核对下载件与来源证明，保留在 `packages/github/v1.1.0/`。
 - 发布工作流和下载版搭配 AE 0.80、0.81 各通过 187/187。正式包通过 0.80 的 9 视口离屏回归、Kitbash 历史操作及 0.81 的两条隔离升级路径。
-- 发布当晚[在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)仍为 1.0.0。[市场登记](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)已生效，无需重复提交 PR。待自动收录后按[市场核验步骤](TECHNICAL.md#插件市场)检查在线条目、全新安装和升级。
+- [市场登记](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/blob/main/plugins/blender-controls.json)与 [AE 在线列表](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)均已核实。2026-12-24 用 AE 0.80 和 0.81 的插件浏览页分别完成全新安装、从 1.0.0 升级和重启。四组都加载 1.1.0，待处理项清空，安装文件逐一匹配正式 ZIP。升级保留了旧版关闭的 Alt 导航设置。[市场验证记录](TECHNICAL.md#插件市场)
+- 日用 AE 0.81 已安装正式包，启动日志确认 Kitbash 与 1.1.0 已注册。本轮界面验证在独立测试配置中完成，日用插件和设置文件的 SHA-256 不变。旧版及设置备份保存在本机插件目录外。
+- 收尾将 15 个重复测试输出或临时目录移入原盘回收站，已逐项核对原路径、恢复记录及目录内容。保留正式下载件、来源证明、回退包、验收测试包、候选包、构建输入、测试工具和通过的验证记录。
 
 ## 1.0.0 发布、市场与验证
 
@@ -54,4 +56,4 @@
 
 [本地输入与重建](TECHNICAL.md#依赖与本地重建) · [升级适配](TECHNICAL.md#asseteditor-升级后的适配步骤) · [验收和校验值](TECHNICAL.md#验收与校验值) · [用户说明](README.zh.md)
 
-复现 1.1.0 时检出 v1.1.0，初始化子模块、核对宿主提交并按手册重建。缓存、候选包、截图和测试日志仅存本机。旧版回退可检出 v1.0.0 或 v0.1.0，后者对应 AE v0.79。
+换设备时先读 `main` 上的文档。复现 1.1.0 时检出 `v1.1.0`，初始化子模块、核对宿主提交并按手册重建。原始截图、缓存、候选包和测试日志仅存本机，安装示例图随文档同步。旧版回退可检出 `v1.0.0` 或 `v0.1.0`，后者对应 AE v0.79。当前版本没有待修复的市场安装或升级问题。

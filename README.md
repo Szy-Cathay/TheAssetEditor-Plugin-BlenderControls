@@ -8,7 +8,7 @@ Want to see the back of a model? Press down on the mouse wheel and drag. Want to
 
 **BlenderControls 1.1.0** extends navigation to all nine built-in 3D editors in AssetEditor v0.80. These include the Kitbash Tool, Skeleton Tool, Keyframe Editor, Rider Animation Editor, Animation ReTarget Tool, SuperView, BMD Editor, Composite Scene Editor (CSC) and VFX Editor. Keep the Kitbash plugin enabled. Its tab can stay closed.
 
-This release targets AssetEditor v0.80. AssetEditor v0.81 may show a version warning. The plugin passed loading and regression tests on both versions.
+This release targets AssetEditor v0.80. AssetEditor v0.81 displays a warning that the plugin was built for an earlier version. Fresh installs and upgrades from 1.0.0 through the plugin browser passed on both versions.
 
 ## Install the plugin
 
@@ -26,9 +26,13 @@ Look in the bottom left of AssetEditor for your version. This guide uses **[Asse
 <details>
 <summary>Where is the Install button? Click for a screenshot</summary>
 
-Select the plugin on the left to see its buttons. The screenshot shows an earlier release with an update available.
+Select the plugin on the left. The **Install** button appears below the description on the right.
 
-![Plugin browser with search at the top, plugin details and action buttons on the right, and Save at the bottom](docs/images/plugin-browser.png)
+![Plugin browser in Chinese showing BlenderControls 1.1.0 with Install on the right and Save at the bottom](docs/images/plugin-browser.png)
+
+If you have 1.0.0 installed, the button says **Update**. If the list still shows the older version, click **Refresh** next to the search box.
+
+![Plugin browser in Chinese offering an update from 1.0.0 to 1.1.0](docs/images/plugin-update.png)
 
 </details>
 
