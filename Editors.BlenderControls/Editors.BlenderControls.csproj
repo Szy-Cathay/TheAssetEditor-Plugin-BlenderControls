@@ -5,9 +5,9 @@
     <Nullable>enable</Nullable>
     <PluginId>blender-controls</PluginId>
     <PluginName>BlenderControls</PluginName>
-    <Version>1.0.0</Version>
+    <Version>1.1.0-test.1</Version>
     <PluginDependsOn>kitbash</PluginDependsOn>
-    <PluginDescription>Blender-style viewport navigation and modeling for Kitbash.</PluginDescription>
+    <PluginDescription>Blender-style navigation in all nine built-in 3D editors and modeling in Kitbash.</PluginDescription>
     <PluginAuthor>Szy-Cathay</PluginAuthor>
   </PropertyGroup>
   <!-- The official workflow archives the contents of the one folder under DevPlugins. -->

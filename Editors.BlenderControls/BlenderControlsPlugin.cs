@@ -21,6 +21,7 @@ public sealed class BlenderControlsPlugin : AssetEditorPlugin
 
     public override void ConfigureServices(IServiceCollection services)
     {
+        services.AddScoped<EditorSelectionFocus>();
         services.AddScoped<IViewportNavigationProvider, BlenderNavigationProvider>();
         services.AddKitbashInteractionProvider<BlenderKitbashInteractionProvider>();
         services.AddSingleton<BlenderControlsSettingsService>();

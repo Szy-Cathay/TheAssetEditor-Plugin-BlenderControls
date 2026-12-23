@@ -21,7 +21,7 @@ internal sealed class NavigationHarness : IDisposable
     public bool CaptureSucceeds { get; set; } = true;
     public static ViewportMetrics Metrics { get; } = new(new Vector2(400, 400), new Viewport(0, 0, 800, 800));
 
-    public NavigationHarness(bool initialize = true)
+    public NavigationHarness(bool initialize = true, Action? focusEditorSelection = null)
     {
         Strategy = new BlenderViewportNavigation(Camera, point =>
         {
@@ -35,7 +35,7 @@ internal sealed class NavigationHarness : IDisposable
         {
             bounds = Selection.GetValueOrDefault();
             return Selection.HasValue;
-        }, () => EnableAlt);
+        }, () => EnableAlt, focusEditorSelection);
         if (initialize)
             Strategy.ApplyInitialCameraState();
     }

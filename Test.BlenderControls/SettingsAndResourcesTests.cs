@@ -24,8 +24,7 @@ public class SettingsAndResourcesTests
         var otherOpenViewport = new BlenderNavigationProvider(service);
         Assert.That(service.Current, Is.EqualTo(new BlenderControlsOptions(true, true)));
         Assert.That(openViewport.Supports(new EditorId("Kitbash_Editor")), Is.True);
-        Assert.That(openViewport.Supports(new EditorId("kitbash_editor")), Is.False);
-        Assert.That(openViewport.Supports(new EditorId("Csc_Editor")), Is.False);
+        Assert.That(otherOpenViewport.Supports(new EditorId("Csc_Editor")), Is.True);
         Assert.That(openViewport.IsEnabled, Is.True);
 
         Assert.That(service.TryApply(new(false, true), out _), Is.True);
@@ -63,6 +62,9 @@ public class SettingsAndResourcesTests
         {
             Assert.That(resource[BlenderControlsPlugin.Strings + "Name"], Is.EqualTo(BlenderControlsPlugin.Name));
             Assert.That(resource[BlenderControlsPlugin.Strings + "Open"], Is.EqualTo(BlenderControlsPlugin.Name + "…"));
+            Assert.That(resource[BlenderControlsPlugin.Strings + "Scope"], Does.Contain("9").And.Contain("Kitbash"));
+            Assert.That(resource[BlenderControlsPlugin.Strings + "HelpNavigationHeading"], Does.Contain("9"));
+            Assert.That(resource[BlenderControlsPlugin.Strings + "HelpModelingHeading"], Does.Contain("Kitbash"));
         }
     }
 

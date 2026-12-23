@@ -11,7 +11,8 @@ internal sealed class BlenderViewportNavigation(
     Func<Vector2, NavigationAxis> hitTestAxis,
     Func<MouseButton, ViewportPointerCaptureMode, bool> tryCapture,
     BlenderViewportNavigation.TryGetBounds tryGetBounds,
-    Func<bool> enableAltNavigation) : IViewportNavigation
+    Func<bool> enableAltNavigation,
+    Action? focusEditorSelection = null) : IViewportNavigation
 {
     internal delegate bool TryGetBounds(out BoundingBox bounds);
 
@@ -228,22 +229,27 @@ internal sealed class BlenderViewportNavigation(
 
     private bool HandleKeyRelease(ViewportKeyTransition edge)
     {
-        var control = edge.Modifiers.HasFlag(ViewportModifiers.Control);
+        var control = edge.Modifiers == ViewportModifiers.Control;
+        // Leave combinations such as AE's Ctrl+Shift+F search to the host.
+        if (!control && edge.Modifiers != ViewportModifiers.None)
+            return false;
         switch (edge.Key)
         {
             case Keys.NumPad1: RequestView(control ? ViewPresetType.Back : ViewPresetType.Front); return true;
             case Keys.NumPad3: RequestView(control ? ViewPresetType.Left : ViewPresetType.Right); return true;
             case Keys.NumPad7: RequestView(control ? ViewPresetType.Bottom : ViewPresetType.Top); return true;
-            case Keys.NumPad5:
+            case Keys.NumPad5 when !control:
                 CancelTransition();
                 _autoPerspectiveOnOrbit = false;
                 Apply(FlipProjection(camera.CaptureNavigationState()));
                 return true;
-            case Keys.Decimal:
+            case Keys.Decimal when !control:
             case Keys.F when control:
                 CancelTransition();
                 if (tryGetBounds(out var bounds))
                     ApplyBounds(bounds);
+                else
+                    focusEditorSelection?.Invoke();
                 return true;
             default:
                 return false;
